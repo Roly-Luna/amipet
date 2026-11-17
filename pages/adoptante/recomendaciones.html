@@ -121,45 +121,36 @@
       <h2>
        Personaliza la orientaci&oacute;n
       </h2>
-      <form class="form-stack">
+      <form class="form-stack" id="preferences-form">
        <div class="form-field">
         <label class="form-field__label" for="care-species">
          Especie
         </label>
-        <select class="form-field__control" id="care-species">
-         <option>
-          Perro
-         </option>
-         <option>
-          Gato
-         </option>
+        <select class="form-field__control" id="care-species" name="especie">
+         <option value="Perro">Perro</option>
+         <option value="Gato">Gato</option>
         </select>
        </div>
        <div class="form-field">
         <label class="form-field__label" for="care-age">
          Edad aproximada
         </label>
-        <input class="form-field__control" id="care-age" placeholder="Ej. 2 a&ntilde;os"/>
+        <input class="form-field__control" id="care-age" name="edad" placeholder="Ej. 2 a&ntilde;os"/>
        </div>
        <div class="form-field">
         <label class="form-field__label" for="care-size">
          Tama&ntilde;o
         </label>
-        <select class="form-field__control" id="care-size">
-         <option>
-          Peque&ntilde;o
-         </option>
-         <option selected="">
-          Mediano
-         </option>
-         <option>
-          Grande
-         </option>
+        <select class="form-field__control" id="care-size" name="tamano">
+         <option value="Pequeño">Pequeño</option>
+         <option value="Mediano" selected>Mediano</option>
+         <option value="Grande">Grande</option>
         </select>
        </div>
-       <a class="button button--primary" href="recomendaciones.html">
-        Ver ejemplo de recomendaciones
-       </a>
+       <button class="button button--primary" type="submit">
+        Guardar preferencias
+       </button>
+       <p class="form-field__help" id="preferences-message" role="status" aria-live="polite"></p>
       </form>
      </aside>
     </div>
@@ -238,5 +229,6 @@
     </div>
    </div>
   </footer>
+  <script src="../../js/modulos/almacenamiento.js" defer></script>
  </body>
 </html>
