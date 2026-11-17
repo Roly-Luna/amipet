@@ -17,7 +17,7 @@ Plataforma web de adopcion responsable de mascotas.
 
    `cp .env.example .env`
 
-3. Abre `.env` y coloca tu clave en `GEMINI_API_KEY`. No compartas este archivo ni lo subas a GitHub.
+3. Abre `.env` y coloca tu clave en `GEMINI_API_KEY`. El modelo predeterminado es `gemini-3.7-flash`. No compartas este archivo ni lo subas a GitHub.
 
 4. Inicia el servidor:
 
@@ -32,7 +32,9 @@ El servidor entrega la pagina y expone el endpoint `POST /api/chat`, que consult
 ## Variables de entorno
 
 - `GEMINI_API_KEY`: clave secreta de Google AI Studio.
-- `GEMINI_MODEL`: modelo de Gemini. Por defecto, `gemini-flash-latest`.
+- `GEMINI_MODEL`: modelo de Gemini. Por defecto, `gemini-3.7-flash`.
 - `PORT`: puerto local. Por defecto, `3000`.
+
+Si el modelo no esta disponible temporalmente, puedes cambiar `GEMINI_MODEL` por otro modelo al que tu proyecto tenga acceso, consultando la lista vigente en la documentacion de Gemini API.
 
 La disponibilidad, los limites y los precios de Gemini API se administran por separado de los planes de Google AI para estudiantes o de la aplicacion Gemini. Revisa el uso y la facturacion en Google AI Studio.
