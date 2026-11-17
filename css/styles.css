@@ -453,6 +453,10 @@ p {
     flex-direction: column;
     min-width: 0;
 }
+
+.pet-card[hidden] {
+    display: none;
+}
 .pet-photo {
     height: 220px;
     background-color: #f1ebff;

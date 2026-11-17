@@ -72,36 +72,21 @@
    </section>
    <section class="layout-container page-content" id="mascotas">
     <div class="search-filter">
-     <form class="search-box" role="search">
+     <form class="search-box" id="pet-search-form" role="search">
       <span aria-hidden="true" class="search-box__icon">
       </span>
       <label class="sr-only" for="pet-search">
        Buscar por nombre o caracter&iacute;sticas
       </label>
       <input id="pet-search" placeholder="Buscar por nombre o caracter&iacute;sticas" type="search"/>
-      <a class="button button--primary button--small" href="catalogo.html#mascotas">
+      <button class="button button--primary button--small" type="submit">
        Buscar
-      </a>
+      </button>
      </form>
      <div aria-label="Filtros de cat&aacute;logo" class="chip-list">
-      <a class="chip chip--active" href="#mascotas">
-       Perro
-      </a>
-      <a class="chip" href="#mascotas">
-       Gato
-      </a>
-      <a class="chip" href="#mascotas">
-       Edad
-      </a>
-      <a class="chip" href="#mascotas">
-       Tama&ntilde;o
-      </a>
-      <a class="chip" href="#mascotas">
-       Distrito
-      </a>
-      <a class="chip" href="#mascotas">
-       Limpiar filtros
-      </a>
+      <button class="chip" data-species="Perro" type="button">Perro</button>
+      <button class="chip" data-species="Gato" type="button">Gato</button>
+      <button class="chip chip--active" data-species="" type="button">Todas</button>
      </div>
     </div>
     <div class="pet-grid">
@@ -262,9 +247,7 @@
       </div>
      </article>
     </div>
-    <div class="note-box catalog__note">
-     Los filtros se presentan como parte de la interfaz de TB3. La aplicaci&oacute;n din&aacute;mica de filtros se incorpora en el Sprint 2.
-    </div>
+    <p aria-live="polite" class="text text--muted" id="pet-results">Se muestran 6 mascotas.</p>
    </section>
   </main>
   <footer class="site-footer" id="redes">
@@ -340,5 +323,6 @@
     </div>
    </div>
   </footer>
+  <script defer src="../../js/modulos/mascotas.js"></script>
  </body>
 </html>
