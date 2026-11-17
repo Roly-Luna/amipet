@@ -89,39 +89,13 @@
         En l&iacute;nea
        </span>
       </div>
-      <div class="chat-message">
-       <span class="chat-message__time">
-        10:32 a. m.
-       </span>
-       <div class="chat-message__bubble">
-        &iexcl;Hola! Soy tu asistente AmiPet. Te ayudar&eacute; a preparar la postulaci&oacute;n para Luna. &iquest;C&oacute;mo es tu vivienda?
-       </div>
-      </div>
-      <div class="chat-message chat-message--user">
-       <span class="chat-message__time">
-        10:34 a. m.
-       </span>
-       <div class="chat-message__bubble">
-        Vivo en un departamento espacioso en Surco.
-       </div>
-      </div>
-      <div class="chat-message">
-       <span class="chat-message__time">
-        10:35 a. m.
-       </span>
-       <div class="chat-message__bubble">
-        Gracias. Tambi&eacute;n necesitamos conocer tu experiencia con mascotas, los animales que viven contigo y cu&aacute;ntas horas estar&iacute;a sola Luna.
-       </div>
-      </div>
-      <form class="chat-compose" action="confirmacion.html" method="get">
-       <label class="sr-only" for="agent-answer">
-        Escribe tu respuesta
-       </label>
-       <input id="agent-answer" placeholder="Responde aqu&iacute; al asistente virtual..." required=""/>
-       <button class="button button--primary button--small" type="submit">
-        Enviar
-       </button>
+      <div aria-live="polite" aria-label="Conversacion con el agente" class="chat-messages" id="agent-messages"></div>
+      <form class="chat-compose" id="agent-form">
+       <label class="sr-only" for="agent-answer">Escribe tu respuesta</label>
+       <input id="agent-answer" maxlength="2000" placeholder="Responde aqui al asistente virtual..." required/>
+       <button class="button button--primary button--small" id="agent-send" type="submit">Enviar</button>
       </form>
+      <p aria-live="polite" class="text text--muted chat-compose__hint" id="agent-status">Conectando con el agente AmiPet...</p>
      </div>
      <aside class="panel">
       <article class="list-item">
@@ -256,5 +230,6 @@
     </div>
    </div>
   </footer>
+  <script defer src="../../js/modulos/chatbot.js"></script>
  </body>
 </html>
