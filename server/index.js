@@ -1,6 +1,6 @@
 import "dotenv/config";
 import express from "express";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,12 +32,12 @@ Responde en espanol sencillo.
 `;
 
 app.post("/api/chat", async (request, response) => {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     const { messages, pet } = request.body ?? {};
 
     if (!apiKey) {
         return response.status(503).json({
-            error: "El servicio de IA no esta configurado. Agrega OPENAI_API_KEY al archivo .env."
+            error: "El servicio de IA no esta configurado. Agrega GEMINI_API_KEY al archivo .env."
         });
     }
 
@@ -63,26 +63,28 @@ app.post("/api/chat", async (request, response) => {
         : "La persona aun no ha indicado una mascota especifica.";
 
     try {
-        const client = new OpenAI({ apiKey });
-        const result = await client.responses.create({
-            model: process.env.OPENAI_MODEL || "gpt-6-luna",
-            instructions: `${adoptionInstructions}\n${petContext}`,
-            input: messages.map((message) => ({
-                role: message.role,
-                content: message.content.trim()
+        const client = new GoogleGenAI({ apiKey });
+        const result = await client.models.generateContent({
+            model: process.env.GEMINI_MODEL || "gemini-flash-latest",
+            contents: messages.map((message) => ({
+                role: message.role === "assistant" ? "model" : "user",
+                parts: [{ text: message.content.trim() }]
             })),
-            max_output_tokens: 350
+            config: {
+                systemInstruction: `${adoptionInstructions}\n${petContext}`,
+                maxOutputTokens: 350
+            }
         });
 
-        const reply = result.output_text?.trim();
+        const reply = result.text?.trim();
 
         if (!reply) {
-            throw new Error("OpenAI devolvio una respuesta vacia.");
+            throw new Error("Gemini devolvio una respuesta vacia.");
         }
 
         return response.json({ reply });
     } catch (error) {
-        console.error("Error al consultar OpenAI:", error.status || error.name);
+        console.error("Error al consultar Gemini:", error.status || error.name);
 
         return response.status(502).json({
             error: "No se pudo obtener una respuesta del asistente. Intenta nuevamente."
