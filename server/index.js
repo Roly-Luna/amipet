@@ -65,14 +65,14 @@ app.post("/api/chat", async (request, response) => {
     try {
         const client = new GoogleGenAI({ apiKey });
         const result = await client.models.generateContent({
-            model: process.env.GEMINI_MODEL || "gemini-flash-latest",
+            model: process.env.GEMINI_MODEL || "gemini-3.7-flash",
             contents: messages.map((message) => ({
                 role: message.role === "assistant" ? "model" : "user",
                 parts: [{ text: message.content.trim() }]
             })),
             config: {
                 systemInstruction: `${adoptionInstructions}\n${petContext}`,
-                maxOutputTokens: 350
+                maxOutputTokens: 500
             }
         });
 
@@ -84,7 +84,11 @@ app.post("/api/chat", async (request, response) => {
 
         return response.json({ reply });
     } catch (error) {
-        console.error("Error al consultar Gemini:", error.status || error.name);
+        console.error("Error al consultar Gemini:", {
+            name: error.name,
+            status: error.status,
+            message: error.message
+        });
 
         return response.status(502).json({
             error: "No se pudo obtener una respuesta del asistente. Intenta nuevamente."
