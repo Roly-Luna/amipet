@@ -124,6 +124,29 @@
      </aside>
     </div>
    </section>
+   <section class="layout-container page-content" aria-labelledby="breed-heading">
+    <div class="panel breed-explorer">
+     <h2 id="breed-heading">Explora razas de perros</h2>
+     <p class="text text--soft">Consulta razas y mira una fotograf&iacute;a de referencia. Estas im&aacute;genes no representan mascotas disponibles para adopci&oacute;n.</p>
+     <form class="form-stack" id="breed-form">
+      <div class="form-field">
+       <label class="form-field__label" for="breed-select">Raza</label>
+       <select class="form-field__control" id="breed-select" disabled>
+        <option value="">Cargando razas...</option>
+       </select>
+      </div>
+      <div class="form-actions">
+       <button class="button button--primary" id="breed-submit" type="submit" disabled>Ver imagen</button>
+       <button class="button button--outline" id="breed-reload" type="button">Reintentar carga</button>
+      </div>
+     </form>
+     <p aria-live="polite" class="text text--muted" id="breed-status">Consultando las razas disponibles...</p>
+     <figure class="breed-explorer__preview" id="breed-preview" hidden>
+      <img alt="" id="breed-image" loading="lazy"/>
+      <figcaption class="text text--muted">Imagen ilustrativa proporcionada por Dog CEO API.</figcaption>
+     </figure>
+    </div>
+   </section>
   </main>
   <footer class="site-footer" id="redes">
    <div class="layout-container">
@@ -198,5 +221,7 @@
     </div>
    </div>
   </footer>
+  <script defer src="../../js/servicios/api.js"></script>
+  <script defer src="../../js/modulos/razas.js"></script>
  </body>
 </html>

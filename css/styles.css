@@ -1959,3 +1959,25 @@ details.faq-item p {
         animation: none;
     }
 }
+
+/* Breed explorer */
+.breed-explorer {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+}
+.breed-explorer__preview {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+.breed-explorer__preview[hidden] {
+    display: none;
+}
+.breed-explorer__preview img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--soft-purple);
+}
