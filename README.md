@@ -1,49 +1,40 @@
 # AmiPet
 
-Plataforma web de adopcion responsable de mascotas.
+AmiPet es una plataforma web para promover la adopción responsable de mascotas.
 
-## Requisitos
+## Funcionalidades implementadas
 
-- Node.js 20 o superior
-- Una clave de Gemini API creada en Google AI Studio
-- Netlify CLI (se puede ejecutar mediante npx)
+- Búsqueda y filtros de mascotas en el catálogo.
+- Formulario de postulación con validaciones.
+- Guardado de preferencias del usuario en el navegador.
+- Consulta de razas e imágenes de perros mediante una API.
+- Asistente de adopción con Gemini para orientar al postulante.
+- Interacción por voz con el asistente, usando el micrófono y la voz del navegador.
 
-## Ejecutar el proyecto localmente
+## Ejecutar el proyecto
 
-1. Instala las dependencias:
+1. Instalar Node.js.
+2. Descargar o clonar el repositorio.
+3. Abrir una terminal en la carpeta del proyecto.
+4. Instalar las dependencias:
 
    `npm install`
 
-2. Crea el archivo local de variables de entorno:
+5. Crear el archivo `.env` a partir de `.env.example`:
 
    `cp .env.example .env`
 
-3. Abre `.env` y coloca tu clave en `GEMINI_API_KEY`. El modelo predeterminado es `gemini-3.7-flash`. No compartas este archivo ni lo subas a GitHub.
-
-4. Inicia Netlify Dev:
+6. Agregar la clave de Gemini en la variable `GEMINI_API_KEY` del archivo `.env`.
+7. Iniciar el proyecto:
 
    `npm start`
 
-5. Abre la pagina:
+8. Abrir en el navegador:
 
-   `http://localhost:8888/pages/adopcion/postular-agente.html`
+   `http://localhost:8888`
 
-Netlify Dev sirve los archivos estaticos y ejecuta la funcion local `netlify/functions/chat.mjs`. La funcion expone el endpoint `POST /api/chat`, consulta Gemini mediante el SDK oficial `@google/genai` y mantiene la clave en el entorno del servidor.
+## Despliegue
 
-## Despliegue en Netlify
+El proyecto está preparado para publicarse en Netlify. Para utilizar el asistente de Gemini, se debe configurar la variable `GEMINI_API_KEY` en las variables de entorno del sitio.
 
-1. Sube la rama que se quiera desplegar a GitHub.
-2. En Netlify, selecciona Add new project > Import an existing project y conecta el repositorio.
-3. Usa la raiz del repositorio como directorio base. La configuracion de `netlify.toml` define la carpeta publicada y las funciones.
-4. En Project configuration > Environment variables, crea `GEMINI_API_KEY` con la clave privada de Google AI Studio.
-5. Opcionalmente, configura `GEMINI_MODEL` con un modelo disponible para tu proyecto.
-6. Ejecuta el despliegue. No es necesario publicar el archivo `.env`.
-
-## Variables de entorno
-
-- `GEMINI_API_KEY`: clave secreta de Google AI Studio.
-- `GEMINI_MODEL`: modelo de Gemini. Por defecto, `gemini-3.7-flash`.
-
-Si el modelo no esta disponible, cambia `GEMINI_MODEL` por otro modelo al que tu proyecto tenga acceso, consultando la documentacion vigente de Gemini API.
-
-La disponibilidad, los limites y los precios de Gemini API se administran por separado de los planes de Google AI para estudiantes o de la aplicacion Gemini. Revisa el uso y la facturacion en Google AI Studio.
+La clave de Gemini debe mantenerse privada y no debe subirse al repositorio.
