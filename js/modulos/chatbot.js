@@ -1,18 +1,22 @@
-// Interaccion de la interfaz con el agente AmiPet.
+// Interaccion de texto y voz con el agente AmiPet.
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector("#agent-form");
     const input = document.querySelector("#agent-answer");
     const sendButton = document.querySelector("#agent-send");
+    const micButton = document.querySelector("#agent-mic");
     const messagesContainer = document.querySelector("#agent-messages");
     const status = document.querySelector("#agent-status");
 
-    if (!form || !input || !sendButton || !messagesContainer || !status) {
+    if (!form || !input || !sendButton || !micButton || !messagesContainer || !status) {
         return;
     }
 
     const conversation = [];
     const pet = document.querySelector("#agent-pet")?.textContent.trim() || "";
     const maximumMessageLength = 2000;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
 
     const addMessage = (role, content) => {
         const message = document.createElement("div");
@@ -31,11 +35,34 @@ document.addEventListener("DOMContentLoaded", () => {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     };
 
+    const speakReply = (content) => {
+        if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+            status.textContent = "Tu navegador no permite reproducir respuestas por voz.";
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(content);
+        utterance.lang = "es-PE";
+        utterance.rate = 1;
+        utterance.onstart = () => {
+            status.textContent = "AmiPet esta respondiendo por voz...";
+        };
+        utterance.onend = () => {
+            status.textContent = "Respuesta recibida.";
+        };
+        utterance.onerror = () => {
+            status.textContent = "No se pudo reproducir la respuesta por voz.";
+        };
+        window.speechSynthesis.speak(utterance);
+    };
+
     const sendMessage = async (content) => {
         conversation.push({ role: "user", content });
 
         sendButton.disabled = true;
         input.disabled = true;
+        micButton.disabled = true;
         status.textContent = "AmiPet esta preparando una respuesta...";
 
         try {
@@ -60,23 +87,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             conversation.push({ role: "assistant", content: data.reply });
             addMessage("assistant", data.reply);
-            status.textContent = "Respuesta recibida.";
+            speakReply(data.reply);
         } catch (error) {
             conversation.pop();
             status.textContent = error.message;
         } finally {
             sendButton.disabled = false;
             input.disabled = false;
+            micButton.disabled = !recognition;
             input.focus();
         }
     };
 
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
+    const submitMessage = () => {
         const content = input.value.trim();
 
         if (!content) {
-            status.textContent = "Escribe un mensaje antes de enviarlo.";
+            status.textContent = "Escribe o dicta un mensaje antes de enviarlo.";
             return;
         }
 
@@ -88,10 +115,88 @@ document.addEventListener("DOMContentLoaded", () => {
         addMessage("user", content);
         input.value = "";
         sendMessage(content);
+    };
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitMessage();
     });
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "es-PE";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+            isListening = true;
+            micButton.classList.add("is-listening");
+            micButton.setAttribute("aria-pressed", "true");
+            micButton.setAttribute("aria-label", "Detener reconocimiento de voz");
+            status.textContent = "Te estoy escuchando...";
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript.trim();
+
+            if (!transcript) {
+                status.textContent = "No se reconocio ningun mensaje. Intenta nuevamente.";
+                return;
+            }
+
+            input.value = transcript;
+            status.textContent = "Transcripcion lista. Enviando a AmiPet...";
+            submitMessage();
+        };
+
+        recognition.onerror = (event) => {
+            const messages = {
+                "not-allowed": "Debes permitir el acceso al microfono en tu navegador.",
+                "no-speech": "No se detecto voz. Intenta hablar nuevamente.",
+                "audio-capture": "No se encontro un microfono disponible.",
+                "network": "El reconocimiento de voz no esta disponible por un problema de red."
+            };
+            status.textContent = messages[event.error] || "No se pudo reconocer la voz. Intenta nuevamente.";
+        };
+
+        recognition.onend = () => {
+            isListening = false;
+            micButton.classList.remove("is-listening");
+            micButton.setAttribute("aria-pressed", "false");
+            micButton.setAttribute("aria-label", "Hablar con el asistente");
+        };
+
+        micButton.addEventListener("click", () => {
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                status.textContent = "El microfono requiere una conexion segura HTTPS o localhost.";
+                return;
+            }
+
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            try {
+                recognition.start();
+            } catch {
+                status.textContent = "No se pudo iniciar el microfono. Intenta nuevamente.";
+            }
+        });
+    } else {
+        micButton.disabled = true;
+        micButton.title = "El reconocimiento de voz no esta disponible en este navegador.";
+        micButton.setAttribute("aria-label", "Reconocimiento de voz no disponible");
+        status.textContent = "Puedes escribir al asistente. Tu navegador no admite reconocimiento de voz.";
+    }
 
     addMessage(
         "assistant",
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion. Para comenzar, cuentame como es tu vivienda."
+        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda."
     );
 });

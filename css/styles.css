@@ -1998,3 +1998,44 @@ details.faq-item p {
 .chat-compose input:disabled {
     background: #f5f5f5;
 }
+
+
+/* Voice controls for the AmiPet assistant */
+.chat-compose__voice {
+    min-width: 48px;
+    min-height: 42px;
+    padding-inline: 12px;
+    font-weight: 700;
+}
+
+.chat-compose__voice.is-listening {
+    border-color: var(--error);
+    background: #fff1f1;
+    color: var(--error);
+    box-shadow: 0 0 0 3px rgba(190, 55, 55, .12);
+}
+
+.chat-compose__voice:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.chat-compose__voice:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .chat-compose {
+        flex-wrap: wrap;
+    }
+
+    .chat-compose input {
+        flex-basis: 100%;
+    }
+
+    .chat-compose__voice,
+    .chat-compose #agent-send {
+        flex: 1;
+    }
+}
