@@ -109,7 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             conversation.push({ role: "assistant", content: data.reply });
             addMessage("assistant", data.reply);
-            if (speakResponse) {\n                speakReply(getSpeechText(data.reply));\n            }
+            if (speakResponse) {
+                speakReply(getSpeechText(data.reply));
+            }
         } catch (error) {
             conversation.pop();
             status.textContent = error.message;
@@ -169,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             input.value = transcript;
             status.textContent = "Transcripcion lista. Enviando a AmiPet...";
-            submitMessage();
+            submitMessage(true);
         };
 
         recognition.onerror = (event) => {
