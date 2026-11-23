@@ -1,15 +1,4 @@
-import "dotenv/config";
-import express from "express";
 import { GoogleGenAI } from "@google/genai";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const app = express();
-const port = Number(process.env.PORT) || 3000;
-const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-const projectDirectory = path.resolve(currentDirectory, "..");
-
-app.use(express.json({ limit: "20kb" }));
 
 const adoptionInstructions = `
 Eres AmiPet, un asistente que orienta a las personas durante una postulacion de adopcion responsable.
@@ -31,15 +20,37 @@ No solicites contrasenas, datos bancarios ni documentos de identidad.
 Responde en espanol sencillo.
 `;
 
-app.post("/api/chat", async (request, response) => {
+const jsonResponse = (body, status = 200) =>
+    new Response(JSON.stringify(body), {
+        status,
+        headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store"
+        }
+    });
+
+export default async (request) => {
+    if (request.method !== "POST") {
+        return jsonResponse({ error: "Metodo no permitido." }, 405);
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
-    const { messages, pet } = request.body ?? {};
 
     if (!apiKey) {
-        return response.status(503).json({
-            error: "El servicio de IA no esta configurado. Agrega GEMINI_API_KEY al archivo .env."
-        });
+        return jsonResponse({
+            error: "El servicio de IA no esta configurado. Agrega GEMINI_API_KEY en las variables de entorno de Netlify."
+        }, 503);
     }
+
+    let body;
+
+    try {
+        body = await request.json();
+    } catch {
+        return jsonResponse({ error: "El cuerpo de la solicitud no contiene JSON valido." }, 400);
+    }
+
+    const { messages, pet } = body ?? {};
 
     if (
         !Array.isArray(messages) ||
@@ -53,9 +64,7 @@ app.post("/api/chat", async (request, response) => {
             message.content.length <= 2000
         )
     ) {
-        return response.status(400).json({
-            error: "El mensaje no tiene un formato valido."
-        });
+        return jsonResponse({ error: "El mensaje no tiene un formato valido." }, 400);
     }
 
     const petContext = typeof pet === "string" && pet.trim()
@@ -82,7 +91,7 @@ app.post("/api/chat", async (request, response) => {
             throw new Error("Gemini devolvio una respuesta vacia.");
         }
 
-        return response.json({ reply });
+        return jsonResponse({ reply });
     } catch (error) {
         console.error("Error al consultar Gemini:", {
             name: error.name,
@@ -90,14 +99,8 @@ app.post("/api/chat", async (request, response) => {
             message: error.message
         });
 
-        return response.status(502).json({
+        return jsonResponse({
             error: "No se pudo obtener una respuesta del asistente. Intenta nuevamente."
-        });
+        }, 502);
     }
-});
-
-app.use(express.static(projectDirectory));
-
-app.listen(port, () => {
-    console.log(`AmiPet disponible en http://localhost:${port}`);
-});
+};
