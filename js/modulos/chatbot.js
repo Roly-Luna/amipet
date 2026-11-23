@@ -221,6 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     addMessage(
         "assistant",
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda."
+        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de tu mascota. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda."
     );
 });
