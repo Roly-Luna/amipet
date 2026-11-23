@@ -18,6 +18,28 @@ document.addEventListener("DOMContentLoaded", () => {
     let recognition = null;
     let isListening = false;
 
+    const renderMessageContent = (element, content) => {
+        const boldPattern = /\\*\\*\\s*(.+?)\\s*\\*\\*/gs;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = boldPattern.exec(content)) !== null) {
+            element.append(document.createTextNode(content.slice(lastIndex, match.index)));
+            const bold = document.createElement("strong");
+            bold.textContent = match[1].trim();
+            element.append(bold);
+            lastIndex = boldPattern.lastIndex;
+        }
+
+        const remaining = content.slice(lastIndex).replace(/\\*\\*/g, "");
+        element.append(document.createTextNode(remaining));
+    };
+
+    const getSpeechText = (content) => content
+        .replace(/\\*\\*(.*?)\\*\\*/gs, "$1")
+        .replace(/\\*/g, "")
+        .trim();
+
     const addMessage = (role, content) => {
         const message = document.createElement("div");
         const bubble = document.createElement("div");
@@ -29,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label.className = "chat-message__time";
         label.textContent = role === "user" ? "Tu" : "Agente AmiPet";
         bubble.className = "chat-message__bubble";
-        bubble.textContent = content;
+        renderMessageContent(bubble, content);
         message.append(label, bubble);
         messagesContainer.append(message);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -57,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.speechSynthesis.speak(utterance);
     };
 
-    const sendMessage = async (content) => {
+    const sendMessage = async (content, speakResponse = false) => {
         conversation.push({ role: "user", content });
 
         sendButton.disabled = true;
@@ -87,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             conversation.push({ role: "assistant", content: data.reply });
             addMessage("assistant", data.reply);
-            speakReply(data.reply);
+            if (speakResponse) {\n                speakReply(getSpeechText(data.reply));\n            }
         } catch (error) {
             conversation.pop();
             status.textContent = error.message;
@@ -99,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    const submitMessage = () => {
+    const submitMessage = (speakResponse = false) => {
         const content = input.value.trim();
 
         if (!content) {
@@ -114,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         addMessage("user", content);
         input.value = "";
-        sendMessage(content);
+        sendMessage(content, speakResponse);
     };
 
     form.addEventListener("submit", (event) => {
