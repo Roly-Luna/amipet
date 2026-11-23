@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let isListening = false;
 
     const renderMessageContent = (element, content) => {
-        const boldPattern = /\*\*\\s*(.+?)\\s*\*\*/gs;
+        const boldPattern = /\*\*\s*(.+?)\s*\*\*/gs;
         let lastIndex = 0;
         let match;
 
