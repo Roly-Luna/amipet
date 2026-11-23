@@ -1,0 +1,106 @@
+import { GoogleGenAI } from "@google/genai";
+
+const adoptionInstructions = `
+Eres AmiPet, un asistente que orienta a las personas durante una postulacion de adopcion responsable.
+
+Tu objetivo es conversar de forma amable, clara y breve para ayudar a preparar la postulacion de la mascota indicada.
+Pregunta de manera gradual por estos datos:
+- Tipo de vivienda y espacio disponible.
+- Experiencia previa cuidando mascotas.
+- Personas y otros animales que viven en el hogar.
+- Cuantas horas al dia estaria sola la mascota.
+- Como cubriria sus necesidades de alimentacion, salud, ejercicio y tiempo.
+
+No hagas todas las preguntas de golpe. Revisa lo que la persona ya respondio y pregunta solo por la informacion que falte.
+Resume los datos cuando tengas suficiente informacion y pide a la persona que los revise.
+No afirmes que una adopcion fue aprobada, no tomes decisiones por el rescatista y no inventes datos de la mascota.
+No reemplaces la orientacion de un veterinario ni des diagnosticos.
+Si la persona pregunta algo ajeno a la adopcion, responde brevemente y vuelve a orientar la conversacion.
+No solicites contrasenas, datos bancarios ni documentos de identidad.
+Responde en espanol sencillo.
+`;
+
+const jsonResponse = (body, status = 200) =>
+    new Response(JSON.stringify(body), {
+        status,
+        headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store"
+        }
+    });
+
+export default async (request) => {
+    if (request.method !== "POST") {
+        return jsonResponse({ error: "Metodo no permitido." }, 405);
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+        return jsonResponse({
+            error: "El servicio de IA no esta configurado. Agrega GEMINI_API_KEY en las variables de entorno de Netlify."
+        }, 503);
+    }
+
+    let body;
+
+    try {
+        body = await request.json();
+    } catch {
+        return jsonResponse({ error: "El cuerpo de la solicitud no contiene JSON valido." }, 400);
+    }
+
+    const { messages, pet } = body ?? {};
+
+    if (
+        !Array.isArray(messages) ||
+        messages.length === 0 ||
+        messages.length > 12 ||
+        !messages.every((message) =>
+            message &&
+            ["user", "assistant"].includes(message.role) &&
+            typeof message.content === "string" &&
+            message.content.trim().length > 0 &&
+            message.content.length <= 2000
+        )
+    ) {
+        return jsonResponse({ error: "El mensaje no tiene un formato valido." }, 400);
+    }
+
+    const petContext = typeof pet === "string" && pet.trim()
+        ? `Mascota de la postulacion: ${pet.trim().slice(0, 120)}.`
+        : "La persona aun no ha indicado una mascota especifica.";
+
+    try {
+        const client = new GoogleGenAI({ apiKey });
+        const result = await client.models.generateContent({
+            model: process.env.GEMINI_MODEL || "gemini-3.7-flash",
+            contents: messages.map((message) => ({
+                role: message.role === "assistant" ? "model" : "user",
+                parts: [{ text: message.content.trim() }]
+            })),
+            config: {
+                systemInstruction: `${adoptionInstructions}\n${petContext}`,
+                maxOutputTokens: 500
+            }
+        });
+
+        const reply = result.text?.trim();
+
+        if (!reply) {
+            throw new Error("Gemini devolvio una respuesta vacia.");
+        }
+
+        return jsonResponse({ reply });
+    } catch (error) {
+        console.error("Error al consultar Gemini:", {
+            name: error.name,
+            status: error.status,
+            message: error.message
+        });
+
+        return jsonResponse({
+            error: "No se pudo obtener una respuesta del asistente. Intenta nuevamente."
+        }, 502);
+    }
+};

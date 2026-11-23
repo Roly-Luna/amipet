@@ -1,0 +1,13 @@
+{
+  "name": "amipet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx netlify dev",
+    "dev": "npx netlify dev"
+  },
+  "dependencies": {
+    "@google/genai": "^2.32.0"
+  }
+}

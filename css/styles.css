@@ -453,6 +453,10 @@ p {
     flex-direction: column;
     min-width: 0;
 }
+
+.pet-card[hidden] {
+    display: none;
+}
 .pet-photo {
     height: 220px;
     background-color: #f1ebff;
@@ -1953,5 +1957,85 @@ details.faq-item p {
     *::after {
         transition: none;
         animation: none;
+    }
+}
+
+/* Breed explorer */
+.breed-explorer {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+}
+.breed-explorer__preview {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+.breed-explorer__preview[hidden] {
+    display: none;
+}
+.breed-explorer__preview img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--soft-purple);
+}
+
+/* Chat con el agente AmiPet */
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 4px;
+}
+.chat-compose button:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+.chat-compose input:disabled {
+    background: #f5f5f5;
+}
+
+
+/* Voice controls for the AmiPet assistant */
+.chat-compose__voice {
+    min-width: 48px;
+    min-height: 42px;
+    padding-inline: 12px;
+    font-weight: 700;
+}
+
+.chat-compose__voice.is-listening {
+    border-color: var(--error);
+    background: #fff1f1;
+    color: var(--error);
+    box-shadow: 0 0 0 3px rgba(190, 55, 55, .12);
+}
+
+.chat-compose__voice:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.chat-compose__voice:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .chat-compose {
+        flex-wrap: wrap;
+    }
+
+    .chat-compose input {
+        flex-basis: 100%;
+    }
+
+    .chat-compose__voice,
+    .chat-compose #agent-send {
+        flex: 1;
     }
 }
