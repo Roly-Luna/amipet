@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let isListening = false;
 
     const renderMessageContent = (element, content) => {
-        const boldPattern = /\\*\\*\\s*(.+?)\\s*\\*\\*/gs;
+        const boldPattern = /\*\*\\s*(.+?)\\s*\*\*/gs;
         let lastIndex = 0;
         let match;
 
@@ -31,13 +31,13 @@ document.addEventListener("DOMContentLoaded", () => {
             lastIndex = boldPattern.lastIndex;
         }
 
-        const remaining = content.slice(lastIndex).replace(/\\*\\*/g, "");
+        const remaining = content.slice(lastIndex).replace(/\*\*/g, "");
         element.append(document.createTextNode(remaining));
     };
 
     const getSpeechText = (content) => content
-        .replace(/\\*\\*(.*?)\\*\\*/gs, "$1")
-        .replace(/\\*/g, "")
+        .replace(/\*\*(.*?)\*\*/gs, "$1")
+        .replace(/\*/g, "")
         .trim();
 
     const addMessage = (role, content) => {
