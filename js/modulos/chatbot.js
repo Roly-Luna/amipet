@@ -1,4 +1,4 @@
-// Interaccion de texto y voz con el agente AmiPet.
+// Interaccion de texto y voz con el agenteeee AmiPet.
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector("#agent-form");
     const input = document.querySelector("#agent-answer");
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return { message, bubble };
     };
 
-    // Efecto de escritura progresiva caracter por caracteeeer
+    // Efecto de escritura progresiva caracter por caracter
     const typeMessage = (bubble, fullContent, speed = 18) => {
         return new Promise((resolve) => {
             let index = 0;
