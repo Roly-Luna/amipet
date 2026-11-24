@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let isListening = false;
 
     const renderMessageContent = (element, content) => {
+        element.innerHTML = "";
         const boldPattern = /\*\*\s*(.+?)\s*\*\*/gs;
         let lastIndex = 0;
         let match;
@@ -55,6 +56,28 @@ document.addEventListener("DOMContentLoaded", () => {
         message.append(label, bubble);
         messagesContainer.append(message);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        return { message, bubble };
+    };
+
+    // Efecto de escritura progresiva caracter por caracteeeer
+    const typeMessage = (bubble, fullContent, speed = 18) => {
+        return new Promise((resolve) => {
+            let index = 0;
+            bubble.textContent = "";
+
+            const interval = setInterval(() => {
+                index++;
+                const partialText = fullContent.slice(0, index);
+                renderMessageContent(bubble, partialText);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                if (index >= fullContent.length) {
+                    clearInterval(interval);
+                    resolve();
+                }
+            }, speed);
+        });
     };
 
     const speakReply = (content) => {
@@ -85,7 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
         sendButton.disabled = true;
         input.disabled = true;
         micButton.disabled = true;
-        status.textContent = "AmiPet esta preparando una respuesta...";
+        status.textContent = "AmiPet esta escribiendo...";
+
+        const botMessageObj = addMessage("assistant", "Escribiendo...");
 
         try {
             const response = await fetch("/api/chat", {
@@ -97,10 +122,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
             });
 
-            const data = await response.json();
+            const textoCrudo = await response.text();
+            const data = textoCrudo ? JSON.parse(textoCrudo) : {};
 
             if (!response.ok) {
-                throw new Error(data.error || "No se pudo enviar el mensaje.");
+                throw new Error(data.error || "No se pudo enviar el mensaje. Verifica que el servidor este encendido.");
             }
 
             if (typeof data.reply !== "string" || !data.reply.trim()) {
@@ -108,12 +134,19 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             conversation.push({ role: "assistant", content: data.reply });
-            addMessage("assistant", data.reply);
+
             if (speakResponse) {
                 speakReply(getSpeechText(data.reply));
             }
+
+            await typeMessage(botMessageObj.bubble, data.reply, 18);
+
+            if (!speakResponse) {
+                status.textContent = "Respuesta recibida.";
+            }
         } catch (error) {
             conversation.pop();
+            botMessageObj.message.remove();
             status.textContent = error.message;
         } finally {
             sendButton.disabled = false;
@@ -219,8 +252,10 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent = "Puedes escribir al asistente. Tu navegador no admite reconocimiento de voz.";
     }
 
-    addMessage(
-        "assistant",
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda."
+    const welcomeBubble = addMessage("assistant", "").bubble;
+    typeMessage(
+        welcomeBubble,
+        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de tu mascota. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
+        15
     );
 });
