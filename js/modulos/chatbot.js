@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return { message, bubble };
     };
 
-    // Efecto de escritura progresiva caracter por caracter
+    // Efecto de escritura progresiva caracter por caracteeeer
     const typeMessage = (bubble, fullContent, speed = 18) => {
         return new Promise((resolve) => {
             let index = 0;
