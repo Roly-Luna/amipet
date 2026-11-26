@@ -19,7 +19,8 @@
 <header class="auth-card__heading"><h1>Crear cuenta</h1><p>Completa los datos para publicar mascotas y gestionar solicitudes.</p></header>
 <div class="choice-row" aria-label="Tipo de cuenta"><a class="choice-card" href="registro.html">Adoptante</a><a class="choice-card" aria-current="step" href="registro-rescatista.html">Rescatista</a></div>
 <ol class="step-list" aria-label="Pasos de registro"><li>1. Datos de cuenta</li><li aria-current="step">2. Perfil de Rescatista</li></ol>
-<form class="form-stack" action="../rescatista/dashboard.html" method="get">
+<div class="alert alert--error" id="rescuer-profile-error" role="alert" aria-live="assertive" hidden></div>
+<form class="form-stack" id="rescuer-register-step2">
 <fieldset class="form-fieldset"><legend class="form-field__label">¿Qué tipo de rescatista eres?</legend><div class="choice-row"><label class="choice-card"><input type="radio" name="tipo-rescatista" value="independiente" required> Rescatista independiente</label><label class="choice-card"><input type="radio" name="tipo-rescatista" value="refugio"> Refugio</label><label class="choice-card"><input type="radio" name="tipo-rescatista" value="organizacion"> Organización / Asociación</label></div></fieldset>
 <div class="form-grid">
 <div class="form-field form-field--full"><label class="form-field__label" for="organization">Nombre del refugio / organización</label><input class="form-field__control" id="organization" name="organizacion" placeholder="Ej. Huellitas Felices"></div>
@@ -29,9 +30,10 @@
 <div class="form-field form-field--full"><label class="form-field__label" for="animal-count">Número aproximado de animales a cargo (opcional)</label><input class="form-field__control" id="animal-count" name="animales" type="number" min="0" placeholder="Ej. 10 animales"></div>
 </div>
 <div class="hero__actions"><a class="button button--outline" href="registro-rescatista.html">Volver</a><button class="button button--primary" type="submit">Registrarme</button></div>
-<p class="form-field__help">Vista estática de TB3: los datos no se guardan en un servidor.</p>
+<p class="form-field__help">Modo de demostración: el perfil se guarda solo en este navegador. No ingreses datos personales reales.</p>
 </form>
 </div></section></main>
 <footer class="site-footer"><div class="layout-container"><div class="site-footer__bottom"><span>© 2026 AmiPet. Todos los derechos reservados.</span><span>Adoptando amor, salvando vidas.</span></div></div></footer>
 <script src="../../js/modulos/validaciones.js" defer></script>
+<script src="../../js/modulos/autenticacion.js" defer></script>
 </body></html>
