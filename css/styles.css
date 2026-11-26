@@ -818,9 +818,9 @@ textarea.form-field__control {
 .detail-layout__photo {
     min-height: 280px;
     border-radius: 24px;
+    background-color: var(--soft-purple);
     background-size: cover;
     background-position: center;
-    background-image: url('../img/luna.png');
 }
 .info-panel {
     padding: 20px;

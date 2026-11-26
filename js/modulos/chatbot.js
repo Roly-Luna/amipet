@@ -16,12 +16,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const STORAGE_KEY = "amipet-postulaciones-demo-v1";
     const conversation = [];
     const pets = {
-        luna: { nombre: "Luna", especie: "Perro", detalle: "2 años · Mediano · Surco", foto: "luna" },
-        milo: { nombre: "Milo", especie: "Gato", detalle: "5 años · Pequeño · Miraflores", foto: "milo" },
-        hachi: { nombre: "Hachi", especie: "Perro", detalle: "1 año · Pequeño · Pueblo Libre", foto: "hachi" },
-        coco: { nombre: "Coco", especie: "Gato", detalle: "3 años · Mediano · Pueblo Libre", foto: "coco" },
-        bruno: { nombre: "Bruno", especie: "Perro", detalle: "4 años · Grande · Surquillo", foto: "bruno" },
-        lola: { nombre: "Lola", especie: "Perro", detalle: "2 años · Mediano · San Borja", foto: "lola" }
+        luna: {
+            nombre: "Luna",
+            especie: "Perro",
+            detalle: "2 años · Mediano · Surco",
+            foto: "luna"
+        },
+        milo: {
+            nombre: "Milo",
+            especie: "Gato",
+            detalle: "5 años · Pequeño · Miraflores",
+            foto: "milo"
+        },
+        hachi: {
+            nombre: "Hachi",
+            especie: "Perro",
+            detalle: "1 año · Pequeño · San Miguel",
+            foto: "hachi"
+        },
+        coco: {
+            nombre: "Coco",
+            especie: "Gato",
+            detalle: "3 años · Mediano · Pueblo Libre",
+            foto: "coco"
+        },
+        bruno: {
+            nombre: "Bruno",
+            especie: "Perro",
+            detalle: "4 años · Grande · Surquillo",
+            foto: "bruno"
+        },
+        lola: {
+            nombre: "Lola",
+            especie: "Perro",
+            detalle: "2 años · Mediano · San Borja",
+            foto: "lola"
+        }
     };
     const petId = new URLSearchParams(window.location.search).get("pet") || "luna";
     const selectedPet = pets[petId] || pets.luna;
@@ -223,11 +253,51 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const defaultApplications = [
-        { id: "luna", nombre: "Luna", especie: "Perro", detalle: "2 años · Mediano · Surco", estado: "review", fecha: "15 de febrero de 2026", foto: "luna" },
-        { id: "milo", nombre: "Milo", especie: "Gato", detalle: "5 años · Pequeño · Miraflores", estado: "approved", fecha: "10 de enero de 2026", foto: "milo" },
-        { id: "hachi", nombre: "Hachi", especie: "Perro", detalle: "1 año · Pequeño · San Miguel", estado: "rejected", fecha: "24 de diciembre de 2025", foto: "hachi" },
-        { id: "coco", nombre: "Coco", especie: "Gato", detalle: "3 años · Mediano · Pueblo Libre", estado: "approved", fecha: "12 de diciembre de 2025", foto: "coco" },
-        { id: "bruno", nombre: "Bruno", especie: "Perro", detalle: "4 años · Grande · Surquillo", estado: "review", fecha: "5 de diciembre de 2025", foto: "bruno" }
+        {
+            id: "luna",
+            nombre: "Luna",
+            especie: "Perro",
+            detalle: "2 años · Mediano · Surco",
+            estado: "review",
+            fecha: "15 de febrero de 2026",
+            foto: "luna"
+        },
+        {
+            id: "milo",
+            nombre: "Milo",
+            especie: "Gato",
+            detalle: "5 años · Pequeño · Miraflores",
+            estado: "approved",
+            fecha: "10 de enero de 2026",
+            foto: "milo"
+        },
+        {
+            id: "hachi",
+            nombre: "Hachi",
+            especie: "Perro",
+            detalle: "1 año · Pequeño · San Miguel",
+            estado: "rejected",
+            fecha: "24 de diciembre de 2025",
+            foto: "hachi"
+        },
+        {
+            id: "coco",
+            nombre: "Coco",
+            especie: "Gato",
+            detalle: "3 años · Mediano · Pueblo Libre",
+            estado: "approved",
+            fecha: "12 de diciembre de 2025",
+            foto: "coco"
+        },
+        {
+            id: "bruno",
+            nombre: "Bruno",
+            especie: "Perro",
+            detalle: "4 años · Grande · Surquillo",
+            estado: "review",
+            fecha: "5 de diciembre de 2025",
+            foto: "bruno"
+        }
     ];
 
     const registerApplication = () => {
@@ -376,7 +446,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeBubble = addMessage("assistant", "").bubble;
     typeMessage(
         welcomeBubble,
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de " + pet + ". Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
+        "Hola, soy el agente AmiPet. " +
+            "Te ayudare a preparar tu postulacion para la adopcion de " +
+            pet +
+            ". Puedes escribirme o usar el microfono para hablar. " +
+            "Para comenzar, cuentame como es tu vivienda.",
         15
     );
 });
