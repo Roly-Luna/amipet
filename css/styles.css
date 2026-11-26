@@ -2140,3 +2140,37 @@ details.faq-item p {
         min-height: 44px;
     }
 }
+
+
+/* Keep both chat actions perfectly circular on every screen */
+.chat-compose #agent-send {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+    .chat-compose #agent-send {
+        flex: 0 0 44px;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        height: 44px;
+        min-height: 44px;
+    }
+
+    .chat-compose__voice {
+        flex: 0 0 44px;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        height: 44px;
+        min-height: 44px;
+    }
+}
