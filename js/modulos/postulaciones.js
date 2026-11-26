@@ -27,7 +27,22 @@
             }
 
             const postulaciones = JSON.parse(guardadas);
-            return Array.isArray(postulaciones) ? postulaciones : [...mascotasDemo];
+            if (!Array.isArray(postulaciones)) return [...mascotasDemo];
+
+            const unicas = [];
+            const nombres = new Set();
+            postulaciones.forEach(postulacion => {
+                const nombre = String(postulacion.nombre || postulacion.id || "").trim().toLowerCase();
+                if (!nombre || nombres.has(nombre)) return;
+                nombres.add(nombre);
+                unicas.push(postulacion);
+            });
+
+            if (unicas.length !== postulaciones.length) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(unicas));
+            }
+
+            return unicas;
         } catch (error) {
             return [...mascotasDemo];
         }
@@ -119,58 +134,72 @@
         const formulario = document.querySelector("#application-form");
         if (!formulario) return;
 
+        const mascotas = {
+            luna: { nombre: "Luna", especie: "Perro", detalle: "2 años · Mediano · Surco", foto: "luna" },
+            milo: { nombre: "Milo", especie: "Gato", detalle: "5 años · Pequeño · Miraflores", foto: "milo" },
+            hachi: { nombre: "Hachi", especie: "Perro", detalle: "1 año · Pequeño · Pueblo Libre", foto: "hachi" },
+            coco: { nombre: "Coco", especie: "Gato", detalle: "3 años · Mediano · Pueblo Libre", foto: "coco" },
+            bruno: { nombre: "Bruno", especie: "Perro", detalle: "4 años · Grande · Surquillo", foto: "bruno" },
+            lola: { nombre: "Lola", especie: "Perro", detalle: "2 años · Mediano · San Borja", foto: "lola" }
+        };
         const parametros = new URLSearchParams(window.location.search);
-        if (parametros.get("pet") !== "lola") return;
+        const petId = parametros.get("pet") || "luna";
+        const mascota = mascotas[petId] || mascotas.luna;
 
         const nombreMascota = document.querySelector(".list-item__main h3");
         const detalleMascota = document.querySelector(".list-item__main p");
         const fotoMascota = document.querySelector(".list-item .pet-photo");
         const motivacion = document.querySelector('label[for="motivation"]');
-        const textoMotivacion = document.querySelector("#motivation");
         const introduccion = document.querySelector(".page-intro p");
         const recomendaciones = document.querySelectorAll(".check-list li span:last-child");
 
-        if (nombreMascota) nombreMascota.textContent = "Lola";
-        if (detalleMascota) detalleMascota.textContent = "Perro · 2 años · Mediano · San Borja";
+        if (nombreMascota) nombreMascota.textContent = mascota.nombre;
+        if (detalleMascota) detalleMascota.textContent = mascota.especie + " · " + mascota.detalle;
         if (fotoMascota) {
-            fotoMascota.className = "pet-photo pet-photo--lola";
-            fotoMascota.setAttribute("aria-label", "Fotografía de Lola");
+            fotoMascota.className = "pet-photo pet-photo--" + mascota.foto;
+            fotoMascota.setAttribute("aria-label", "Fotografía de " + mascota.nombre);
         }
-        if (motivacion) motivacion.textContent = "¿Por qué te gustaría adoptar a Lola?";
-        if (textoMotivacion) textoMotivacion.placeholder = "Cuéntanos tu motivación, espacio y estilo de vida...";
-        if (introduccion) introduccion.textContent = "Completa los datos para postularte a adoptar a Lola.";
+        if (motivacion) motivacion.textContent = "¿Por qué te gustaría adoptar a " + mascota.nombre + "?";
+        if (introduccion) introduccion.textContent = "Completa los datos para postularte a adoptar a " + mascota.nombre + ".";
         if (recomendaciones.length === 3) {
-            recomendaciones[2].textContent = "Prepara un espacio seguro para Lola.";
+            recomendaciones[2].textContent = "Prepara un espacio seguro para " + mascota.nombre + ".";
         }
 
         formulario.addEventListener("submit", evento => {
             evento.preventDefault();
 
             const postulaciones = leerPostulaciones();
-            const existente = postulaciones.find(postulacion => postulacion.id === "lola");
+            const indice = postulaciones.findIndex(postulacion =>
+                postulacion.id === petId ||
+                String(postulacion.nombre || "").trim().toLowerCase() === mascota.nombre.toLowerCase()
+            );
+            const nuevaPostulacion = {
+                ...(indice >= 0 ? postulaciones[indice] : {}),
+                id: indice >= 0 ? postulaciones[indice].id : petId,
+                nombre: mascota.nombre,
+                especie: mascota.especie,
+                detalle: mascota.detalle,
+                estado: "review",
+                fecha: new Date().toLocaleDateString("es-PE", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }),
+                foto: mascota.foto,
+                respuestas: {
+                    experiencia: document.querySelector("#experience").value,
+                    otrosAnimales: document.querySelector("#other-pets").value,
+                    vivienda: document.querySelector("#housing").value,
+                    patio: document.querySelector("#yard").value,
+                    horasSola: document.querySelector("#alone-hours").value,
+                    motivacion: document.querySelector("#motivation").value.trim()
+                }
+            };
 
-            if (!existente) {
-                postulaciones.push({
-                    id: "lola",
-                    nombre: "Lola",
-                    especie: "Perro",
-                    detalle: "2 años · Mediano · San Borja",
-                    estado: "review",
-                    fecha: new Date().toLocaleDateString("es-PE", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    }),
-                    foto: "lola",
-                    respuestas: {
-                        experiencia: document.querySelector("#experience").value,
-                        otrosAnimales: document.querySelector("#other-pets").value,
-                        vivienda: document.querySelector("#housing").value,
-                        patio: document.querySelector("#yard").value,
-                        horasSola: document.querySelector("#alone-hours").value,
-                        motivacion: document.querySelector("#motivation").value.trim()
-                    }
-                });
+            if (indice >= 0) {
+                postulaciones[indice] = nuevaPostulacion;
+            } else {
+                postulaciones.push(nuevaPostulacion);
             }
 
             if (!guardarPostulaciones(postulaciones)) {
@@ -178,7 +207,7 @@
                 return;
             }
 
-            window.location.href = "confirmacion.html?pet=lola";
+            window.location.href = "confirmacion.html?pet=" + petId;
         });
     }
 
@@ -186,10 +215,16 @@
         const nombre = document.querySelector("#confirmation-pet-name");
         if (!nombre) return;
 
-        const mascota = new URLSearchParams(window.location.search).get("pet");
-        if (mascota === "lola") {
-            nombre.textContent = "Lola";
-        }
+        const mascotas = {
+            luna: "Luna",
+            milo: "Milo",
+            hachi: "Hachi",
+            coco: "Coco",
+            bruno: "Bruno",
+            lola: "Lola"
+        };
+        const petId = new URLSearchParams(window.location.search).get("pet") || "luna";
+        nombre.textContent = mascotas[petId] || mascotas.luna;
     }
 
     configurarListado();
