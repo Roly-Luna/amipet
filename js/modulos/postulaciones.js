@@ -190,7 +190,7 @@
             hachi: {
                 nombre: "Hachi",
                 especie: "Perro",
-                detalle: "1 año · Pequeño · Pueblo Libre",
+                detalle: "1 año · Pequeño · San Miguel",
                 foto: "hachi"
             },
             coco: {
