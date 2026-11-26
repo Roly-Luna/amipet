@@ -1,19 +1,294 @@
-// Interaccion de demostracion para el inicio de sesion.
-// La autenticacion real requiere un servicio backend y almacenamiento seguro.
-document.addEventListener("DOMContentLoaded", () => {
-    const formulario = document.querySelector("#login-form");
-    const mensajeError = document.querySelector("#login-error");
+// Autenticacion de demostracion para AmiPet.
+// Los datos se guardan en este navegador. No sustituye un backend seguro.
+const CLAVE_USUARIOS = "amipet-demo-users";
+const CLAVE_SESION = "amipet-demo-session";
+const CLAVE_BORRADOR = "amipet-demo-rescuer-draft";
 
-    if (!formulario || !mensajeError) {
+function leerUsuarios() {
+    try {
+        const usuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS) || "[]");
+        return Array.isArray(usuarios) ? usuarios : [];
+    } catch {
+        return [];
+    }
+}
+
+function normalizar(valor) {
+    return String(valor || "").trim().toLowerCase();
+}
+
+function mostrarMensaje(elemento, mensaje) {
+    if (!elemento) return;
+    elemento.textContent = mensaje;
+    elemento.hidden = false;
+}
+
+function ocultarMensaje(elemento) {
+    if (elemento) elemento.hidden = true;
+}
+
+function validarContrasenas(datos, mensaje) {
+    if (datos.get("password") !== datos.get("password-confirm")) {
+        mostrarMensaje(mensaje, "Las contraseñas no coinciden.");
+        return false;
+    }
+    return true;
+}
+
+function crearSalt() {
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function resumirContrasena(contrasena, salt) {
+    if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
+        throw new Error("Usa AmiPet mediante HTTPS o localhost para crear la cuenta de demostracion.");
+    }
+
+    const datos = new TextEncoder().encode(salt + contrasena);
+    const resumen = await window.crypto.subtle.digest("SHA-256", datos);
+    return Array.from(new Uint8Array(resumen), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function iniciarSesion(usuario) {
+    const sesion = {
+        email: usuario.email,
+        role: usuario.role,
+        name: usuario.name
+    };
+
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+    window.location.href = usuario.role === "rescatista"
+        ? "../rescatista/dashboard.html"
+        : "../adoptante/panel-adoptante.html";
+}
+
+async function registrarUsuario(datos, rol, perfil = {}) {
+    const usuarios = leerUsuarios();
+    const email = normalizar(datos.email);
+    const username = normalizar(datos.username || datos.email);
+
+    if (usuarios.some(usuario =>
+        normalizar(usuario.email) === email ||
+        normalizar(usuario.username) === username
+    )) {
+        throw new Error("Ya existe una cuenta con ese correo o nombre de usuario.");
+    }
+
+    const salt = crearSalt();
+    const passwordHash = await resumirContrasena(datos.password, salt);
+    const usuario = {
+        name: String(datos.name || "Usuario AmiPet").trim(),
+        username,
+        email,
+        phone: String(datos.phone || "").trim(),
+        role: rol,
+        profile: perfil,
+        salt,
+        passwordHash
+    };
+
+    usuarios.push(usuario);
+
+    try {
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(usuarios));
+        sessionStorage.removeItem(CLAVE_BORRADOR);
+    } catch {
+        throw new Error("No se pudo guardar la cuenta en este navegador.");
+    }
+
+    iniciarSesion(usuario);
+}
+
+function configurarRegistroAdoptante() {
+    const formulario = document.querySelector("#register-form");
+    const mensaje = document.querySelector("#register-error");
+    if (!formulario) return;
+
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!formulario.checkValidity()) return;
+
+        ocultarMensaje(mensaje);
+        const datos = new FormData(formulario);
+        if (!validarContrasenas(datos, mensaje)) return;
+
+        try {
+            await registrarUsuario({
+                name: datos.get("nombre"),
+                username: datos.get("usuario"),
+                email: datos.get("email"),
+                phone: datos.get("celular"),
+                password: datos.get("password")
+            }, "adoptante");
+        } catch (error) {
+            mostrarMensaje(mensaje, error.message || "No se pudo crear la cuenta.");
+        }
+    });
+}
+
+function configurarPrimerPasoRescatista() {
+    const formulario = document.querySelector("#rescuer-register-step1");
+    const mensaje = document.querySelector("#rescuer-register-error");
+    if (!formulario) return;
+
+    formulario.addEventListener("submit", evento => {
+        evento.preventDefault();
+        if (!formulario.checkValidity()) return;
+
+        ocultarMensaje(mensaje);
+        const datos = new FormData(formulario);
+        if (!validarContrasenas(datos, mensaje)) return;
+
+        const borrador = {
+            name: String(datos.get("nombre") || "").trim(),
+            email: normalizar(datos.get("email")),
+            phone: String(datos.get("celular") || "").trim(),
+            password: datos.get("password")
+        };
+
+        try {
+            sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify(borrador));
+            window.location.href = "registro-rescatista-paso2.html";
+        } catch {
+            mostrarMensaje(mensaje, "No se pudieron guardar los datos temporales. Intenta nuevamente.");
+        }
+    });
+}
+
+function configurarSegundoPasoRescatista() {
+    const formulario = document.querySelector("#rescuer-register-step2");
+    const mensaje = document.querySelector("#rescuer-profile-error");
+    if (!formulario) return;
+
+    let borrador;
+    try {
+        borrador = JSON.parse(sessionStorage.getItem(CLAVE_BORRADOR) || "null");
+    } catch {
+        borrador = null;
+    }
+
+    if (!borrador) {
+        window.location.replace("registro-rescatista.html");
         return;
     }
 
-    formulario.addEventListener("submit", (evento) => {
+    formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
-        mensajeError.hidden = false;
+        if (!formulario.checkValidity()) return;
+
+        ocultarMensaje(mensaje);
+        const datos = new FormData(formulario);
+        const tipo = datos.get("tipo-rescatista");
+        const organizacion = String(datos.get("organizacion") || "").trim();
+
+        if ((tipo === "refugio" || tipo === "organizacion") && !organizacion) {
+            mostrarMensaje(mensaje, "Ingresa el nombre del refugio u organizacion.");
+            return;
+        }
+
+        try {
+            await registrarUsuario({
+                name: borrador.name,
+                username: borrador.email,
+                email: borrador.email,
+                phone: borrador.phone,
+                password: borrador.password
+            }, "rescatista", {
+                type: tipo,
+                organization: organizacion,
+                coverage: String(datos.get("cobertura") || "").trim(),
+                social: String(datos.get("redes") || "").trim(),
+                animals: String(datos.get("animales") || "").trim()
+            });
+        } catch (error) {
+            mostrarMensaje(mensaje, error.message || "No se pudo crear la cuenta.");
+        }
+    });
+}
+
+function obtenerSesion() {
+    try {
+        return JSON.parse(sessionStorage.getItem(CLAVE_SESION) || "null");
+    } catch {
+        return null;
+    }
+}
+
+function protegerDashboard() {
+    const dashboard = document.body.dataset.dashboard;
+    if (!dashboard) return;
+
+    const sesion = obtenerSesion();
+    if (!sesion || sesion.role !== dashboard) {
+        window.location.replace("../auth/login.html");
+        return;
+    }
+
+    const titulo = document.querySelector(".dashboard-layout__heading h1");
+    if (titulo && dashboard === "adoptante") {
+        titulo.textContent = "¡Bienvenido de vuelta, " + sesion.name + "!";
+    }
+
+    const nombreRescatista = document.querySelector(".sidebar__title");
+    if (nombreRescatista && dashboard === "rescatista") {
+        nombreRescatista.textContent = sesion.name;
+    }
+}
+
+function configurarCerrarSesion() {
+    document.querySelectorAll("[data-logout]").forEach(enlace => {
+        enlace.addEventListener("click", evento => {
+            evento.preventDefault();
+            sessionStorage.removeItem(CLAVE_SESION);
+            window.location.href = enlace.href;
+        });
+    });
+}
+
+function configurarLogin() {
+    const formulario = document.querySelector("#login-form");
+    const mensaje = document.querySelector("#login-error");
+    if (!formulario) return;
+
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!formulario.checkValidity()) return;
+
+        ocultarMensaje(mensaje);
+        const datos = new FormData(formulario);
+        const identificador = normalizar(datos.get("usuario"));
+        const contrasena = datos.get("password");
+        const usuario = leerUsuarios().find(item =>
+            normalizar(item.email) === identificador ||
+            normalizar(item.username) === identificador
+        );
+
+        if (!usuario) {
+            mostrarMensaje(mensaje, "Correo, usuario o contraseña incorrectos.");
+            return;
+        }
+
+        try {
+            const passwordHash = await resumirContrasena(contrasena, usuario.salt);
+            if (passwordHash !== usuario.passwordHash) {
+                mostrarMensaje(mensaje, "Correo, usuario o contraseña incorrectos.");
+                return;
+            }
+            iniciarSesion(usuario);
+        } catch (error) {
+            mostrarMensaje(mensaje, error.message || "No se pudo validar la cuenta.");
+        }
     });
 
-    formulario.addEventListener("input", () => {
-        mensajeError.hidden = true;
-    });
+    formulario.addEventListener("input", () => ocultarMensaje(mensaje));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    configurarLogin();
+    configurarRegistroAdoptante();
+    configurarPrimerPasoRescatista();
+    configurarSegundoPasoRescatista();
+    protegerDashboard();
+    configurarCerrarSesion();
 });
