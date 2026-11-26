@@ -2039,3 +2039,104 @@ details.faq-item p {
         flex: 1;
     }
 }
+
+
+/* Chat composer: compact controls and predictable hidden states */
+.chat-window > [hidden] {
+    display: none !important;
+}
+
+.chat-compose {
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.chat-compose input {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 16px;
+}
+
+.chat-compose__voice,
+.chat-compose__send {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary-dark);
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.chat-compose__send {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(168, 138, 237, .18);
+}
+
+.chat-compose__voice:hover {
+    background: var(--soft-purple);
+}
+
+.chat-compose__send:hover {
+    background: var(--primary-dark);
+}
+
+.chat-compose__icon,
+.chat-compose__send svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chat-compose__voice.is-listening {
+    border-color: var(--error);
+    background: #fff1f1;
+    color: var(--error);
+    box-shadow: 0 0 0 3px rgba(190, 55, 55, .12);
+}
+
+.chat-compose__voice:disabled,
+.chat-compose__send:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.chat-compose__voice:focus-visible,
+.chat-compose__send:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .chat-compose {
+        flex-wrap: nowrap;
+    }
+
+    .chat-compose input {
+        flex: 1 1 0;
+        flex-basis: 0;
+    }
+
+    .chat-compose__voice,
+    .chat-compose__send {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
