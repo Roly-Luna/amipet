@@ -61,19 +61,27 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // Efecto de escritura progresiva caracter por caracteeeer
-    const typeMessage = (bubble, fullContent, speed = 18) => {
+    const typeMessage = (bubble, fullContent, speed = 20) => {
         return new Promise((resolve) => {
+            const characters = Array.from(fullContent);
             let index = 0;
+            const charactersPerTick = 2;
+
             bubble.textContent = "";
 
+            if (characters.length === 0) {
+                resolve();
+                return;
+            }
+
             const interval = setInterval(() => {
-                index++;
-                const partialText = fullContent.slice(0, index);
-                renderMessageContent(bubble, partialText);
+                index = Math.min(index + charactersPerTick, characters.length);
+                bubble.textContent = characters.slice(0, index).join("");
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-                if (index >= fullContent.length) {
+                if (index >= characters.length) {
                     clearInterval(interval);
+                    renderMessageContent(bubble, fullContent);
                     resolve();
                 }
             }, speed);
