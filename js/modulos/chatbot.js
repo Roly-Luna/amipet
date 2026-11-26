@@ -15,7 +15,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const STORAGE_KEY = "amipet-postulaciones-demo-v1";
     const conversation = [];
-    const pet = document.querySelector("#agent-pet")?.textContent.trim() || "Luna";
+    const pets = {
+        luna: { nombre: "Luna", especie: "Perro", detalle: "2 años · Mediano · Surco", foto: "luna" },
+        milo: { nombre: "Milo", especie: "Gato", detalle: "5 años · Pequeño · Miraflores", foto: "milo" },
+        hachi: { nombre: "Hachi", especie: "Perro", detalle: "1 año · Pequeño · Pueblo Libre", foto: "hachi" },
+        coco: { nombre: "Coco", especie: "Gato", detalle: "3 años · Mediano · Pueblo Libre", foto: "coco" },
+        bruno: { nombre: "Bruno", especie: "Perro", detalle: "4 años · Grande · Surquillo", foto: "bruno" },
+        lola: { nombre: "Lola", especie: "Perro", detalle: "2 años · Mediano · San Borja", foto: "lola" }
+    };
+    const petId = new URLSearchParams(window.location.search).get("pet") || "luna";
+    const selectedPet = pets[petId] || pets.luna;
+    const pet = selectedPet.nombre;
+    const petHeading = document.querySelector("#agent-pet");
+    const petDetails = document.querySelector("#agent-pet-details");
+    const petPhoto = document.querySelector("#agent-pet-photo");
+
+    if (petHeading) petHeading.textContent = pet;
+    if (petDetails) petDetails.textContent = selectedPet.especie + " · " + selectedPet.detalle;
+    if (petPhoto) {
+        petPhoto.className = "pet-photo pet-photo--" + selectedPet.foto;
+        petPhoto.setAttribute("aria-label", "Fotografía de " + pet);
+    }
+
     const maximumMessageLength = 2000;
     const completionMarker = "[[POSTULACION_LISTA]]";
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -216,27 +237,42 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("El almacenamiento de postulaciones no tiene un formato valido.");
             }
 
-            const existing = applications.find(application => application.id === "agent-luna");
+            const existingIndex = applications.findIndex(application =>
+                application.id === petId ||
+                String(application.nombre || "").trim().toLowerCase() === pet.toLowerCase()
+            );
+            const application = {
+                ...(existingIndex >= 0 ? applications[existingIndex] : {}),
+                id: existingIndex >= 0 ? applications[existingIndex].id : petId,
+                nombre: pet,
+                especie: selectedPet.especie,
+                detalle: selectedPet.detalle,
+                estado: "review",
+                fecha: new Date().toLocaleDateString("es-PE", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }),
+                foto: selectedPet.foto,
+                respuestas: conversation
+                    .filter(message => message.role === "user")
+                    .map(message => message.content)
+            };
 
-            if (!existing) {
-                applications.push({
-                    id: "agent-luna",
-                    nombre: pet,
-                    especie: "Perro",
-                    detalle: "2 años · Mediano · Surco",
-                    estado: "review",
-                    fecha: new Date().toLocaleDateString("es-PE", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    }),
-                    foto: "luna",
-                    respuestas: conversation
-                        .filter(message => message.role === "user")
-                        .map(message => message.content)
-                });
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+            if (existingIndex >= 0) {
+                applications[existingIndex] = application;
+            } else {
+                applications.push(application);
             }
+
+            const seenPets = new Set();
+            applications = applications.filter(item => {
+                const key = String(item.nombre || item.id).trim().toLowerCase();
+                if (seenPets.has(key)) return false;
+                seenPets.add(key);
+                return true;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
 
             submitted = true;
             confirmButton.hidden = true;
@@ -334,7 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeBubble = addMessage("assistant", "").bubble;
     typeMessage(
         welcomeBubble,
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de Luna. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
+        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de " + pet + ". Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
         15
     );
 });
