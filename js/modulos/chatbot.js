@@ -446,7 +446,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeBubble = addMessage("assistant", "").bubble;
     typeMessage(
         welcomeBubble,
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de " + pet + ". Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
+        "Hola, soy el agente AmiPet. " +
+            "Te ayudare a preparar tu postulacion para la adopcion de " +
+            pet +
+            ". Puedes escribirme o usar el microfono para hablar. " +
+            "Para comenzar, cuentame como es tu vivienda.",
         15
     );
 });
