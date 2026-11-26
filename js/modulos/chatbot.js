@@ -36,6 +36,8 @@ document.addEventListener("DOMContentLoaded", () => {
         petPhoto.className = "pet-photo pet-photo--" + selectedPet.foto;
         petPhoto.setAttribute("aria-label", "Fotografía de " + pet);
     }
+    const agentFormLink = document.querySelector("#agent-form-link");
+    if (agentFormLink) agentFormLink.href = "postular-formulario.html?pet=" + petId;
 
     const maximumMessageLength = 2000;
     const completionMarker = "[[POSTULACION_LISTA]]";
