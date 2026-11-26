@@ -50,6 +50,12 @@ async function resumirContrasena(contrasena, salt) {
     return Array.from(new Uint8Array(resumen), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+async function crearCredenciales(contrasena) {
+    const salt = crearSalt();
+    const passwordHash = await resumirContrasena(contrasena, salt);
+    return { salt, passwordHash };
+}
+
 function iniciarSesion(usuario) {
     const sesion = {
         email: usuario.email,
@@ -63,7 +69,7 @@ function iniciarSesion(usuario) {
         : "../adoptante/panel-adoptante.html";
 }
 
-async function registrarUsuario(datos, rol, perfil = {}) {
+async function registrarUsuario(datos, rol, perfil = {}, credenciales = null) {
     const usuarios = leerUsuarios();
     const email = normalizar(datos.email);
     const username = normalizar(datos.username || datos.email);
@@ -75,8 +81,7 @@ async function registrarUsuario(datos, rol, perfil = {}) {
         throw new Error("Ya existe una cuenta con ese correo o nombre de usuario.");
     }
 
-    const salt = crearSalt();
-    const passwordHash = await resumirContrasena(datos.password, salt);
+    const credencialesFinales = credenciales || await crearCredenciales(datos.password);
     const usuario = {
         name: String(datos.name || "Usuario AmiPet").trim(),
         username,
@@ -84,8 +89,8 @@ async function registrarUsuario(datos, rol, perfil = {}) {
         phone: String(datos.phone || "").trim(),
         role: rol,
         profile: perfil,
-        salt,
-        passwordHash
+        salt: credencialesFinales.salt,
+        passwordHash: credencialesFinales.passwordHash
     };
 
     usuarios.push(usuario);
@@ -132,7 +137,7 @@ function configurarPrimerPasoRescatista() {
     const mensaje = document.querySelector("#rescuer-register-error");
     if (!formulario) return;
 
-    formulario.addEventListener("submit", evento => {
+    formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
         if (!formulario.checkValidity()) return;
 
@@ -140,18 +145,20 @@ function configurarPrimerPasoRescatista() {
         const datos = new FormData(formulario);
         if (!validarContrasenas(datos, mensaje)) return;
 
-        const borrador = {
-            name: String(datos.get("nombre") || "").trim(),
-            email: normalizar(datos.get("email")),
-            phone: String(datos.get("celular") || "").trim(),
-            password: datos.get("password")
-        };
-
         try {
+            const credenciales = await crearCredenciales(datos.get("password"));
+            const borrador = {
+                name: String(datos.get("nombre") || "").trim(),
+                email: normalizar(datos.get("email")),
+                phone: String(datos.get("celular") || "").trim(),
+                salt: credenciales.salt,
+                passwordHash: credenciales.passwordHash
+            };
+
             sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify(borrador));
             window.location.href = "registro-rescatista-paso2.html";
-        } catch {
-            mostrarMensaje(mensaje, "No se pudieron guardar los datos temporales. Intenta nuevamente.");
+        } catch (error) {
+            mostrarMensaje(mensaje, error.message || "No se pudieron guardar los datos temporales.");
         }
     });
 }
@@ -192,14 +199,16 @@ function configurarSegundoPasoRescatista() {
                 name: borrador.name,
                 username: borrador.email,
                 email: borrador.email,
-                phone: borrador.phone,
-                password: borrador.password
+                phone: borrador.phone
             }, "rescatista", {
                 type: tipo,
                 organization: organizacion,
                 coverage: String(datos.get("cobertura") || "").trim(),
                 social: String(datos.get("redes") || "").trim(),
                 animals: String(datos.get("animales") || "").trim()
+            }, {
+                salt: borrador.salt,
+                passwordHash: borrador.passwordHash
             });
         } catch (error) {
             mostrarMensaje(mensaje, error.message || "No se pudo crear la cuenta.");
