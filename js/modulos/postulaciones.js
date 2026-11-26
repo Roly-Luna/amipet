@@ -1,45 +1,64 @@
 // ===== Elementos =====
-const chipsPostulaciones = document.querySelectorAll(".chip-list .chip");
-const itemsPostulacion = document.querySelectorAll(".list-item");
-
-
-// ===== Datos =====
-const mapaFiltros = {
-  "todos": "todos",
-  "en revisión": "en revisión",
-  "en revision": "en revisión",
-  "aprobadas": "aprobada",
-  "rechazadas": "rechazada"
-};
-
+const filtrosPostulaciones = document.querySelectorAll("[data-status-filter]");
+const itemsPostulacion = document.querySelectorAll("#solicitudes .list-item");
+const mensajeSinResultados = document.querySelector("#applications-empty");
 
 // ===== Funciones =====
-const filtrarPostulaciones = (e) => {
-  e.preventDefault();
+function obtenerEstadoPostulacion(item) {
+    const etiqueta = item.querySelector(".status");
 
-  // Actualizar estado visual del chip activo (morado)
-  chipsPostulaciones.forEach((chip) => chip.classList.remove("chip--active"));
-  e.currentTarget.classList.add("chip--active");
-
-  const textoBoton = e.currentTarget.textContent.trim().toLowerCase();
-  const estadoBuscado = mapaFiltros[textoBoton] || textoBoton;
-
-  itemsPostulacion.forEach((item) => {
-    const etiquetaEstado = item.querySelector(".status");
-    const estadoActual = etiquetaEstado ? etiquetaEstado.textContent.trim().toLowerCase() : "";
-
-    if (estadoBuscado === "todos" || estadoActual === estadoBuscado) {
-      item.style.display = "";
-    } else {
-      item.style.display = "none";
+    if (!etiqueta) {
+        return "";
     }
-  });
-};
 
+    if (etiqueta.classList.contains("status--review")) {
+        return "review";
+    }
+
+    if (etiqueta.classList.contains("status--approved")) {
+        return "approved";
+    }
+
+    if (etiqueta.classList.contains("status--rejected")) {
+        return "rejected";
+    }
+
+    return "";
+}
+
+function filtrarPostulaciones(estadoSeleccionado) {
+    let resultadosVisibles = 0;
+
+    itemsPostulacion.forEach(item => {
+        const coincide = estadoSeleccionado === "all" ||
+            obtenerEstadoPostulacion(item) === estadoSeleccionado;
+
+        item.style.display = coincide ? "" : "none";
+
+        if (coincide) {
+            resultadosVisibles += 1;
+        }
+    });
+
+    filtrosPostulaciones.forEach(filtro => {
+        const estaActivo = filtro.dataset.statusFilter === estadoSeleccionado;
+
+        filtro.classList.toggle("chip--active", estaActivo);
+        filtro.setAttribute("aria-pressed", String(estaActivo));
+    });
+
+    if (mensajeSinResultados) {
+        mensajeSinResultados.hidden = resultadosVisibles > 0;
+    }
+}
 
 // ===== Eventos =====
-if (chipsPostulaciones.length > 0 && itemsPostulacion.length > 0) {
-  chipsPostulaciones.forEach((chip) => {
-    chip.addEventListener("click", filtrarPostulaciones);
-  });
+filtrosPostulaciones.forEach(filtro => {
+    filtro.addEventListener("click", () => {
+        filtrarPostulaciones(filtro.dataset.statusFilter);
+    });
+});
+
+if (filtrosPostulaciones.length > 0) {
+    filtrarPostulaciones("all");
 }

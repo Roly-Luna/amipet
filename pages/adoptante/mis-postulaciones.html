@@ -71,20 +71,13 @@
     </p>
    </section>
    <section class="layout-container page-content">
-    <div aria-label="Filtrar por estado" class="chip-list">
-     <a class="chip chip--active" href="#solicitudes">
-      Todos
-     </a>
-     <a class="chip" href="#solicitudes">
-      En revisi&oacute;n
-     </a>
-     <a class="chip" href="#solicitudes">
-      Aprobadas
-     </a>
-     <a class="chip" href="#solicitudes">
-      Rechazadas
-     </a>
+    <div aria-label="Filtrar postulaciones por estado" class="chip-list" role="group">
+     <button class="chip chip--active" type="button" data-status-filter="all" aria-pressed="true">Todos</button>
+     <button class="chip" type="button" data-status-filter="review" aria-pressed="false">En revisión</button>
+     <button class="chip" type="button" data-status-filter="approved" aria-pressed="false">Aprobadas</button>
+     <button class="chip" type="button" data-status-filter="rejected" aria-pressed="false">Rechazadas</button>
     </div>
+    <p class="text text--muted" id="applications-empty" hidden>No tienes postulaciones en este estado.</p>
     <div class="list-stack" id="solicitudes">
      <article class="list-item">
       <div aria-label="Fotograf&iacute;a de Luna" class="pet-photo pet-photo--luna" role="img">
@@ -233,6 +226,6 @@
   </footer>
   <script src="../../js/modulos/almacenamiento.js"></script>
 <script src="../../js/modulos/autenticacion.js"></script>
-<script src="../../js/modulos/postulaciones.js"></script>
+<script src="../../js/modulos/postulaciones.js" defer></script>
  </body>
 </html>
