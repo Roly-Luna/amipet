@@ -377,11 +377,29 @@ document.addEventListener("DOMContentLoaded", () => {
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
 
+        const updateVoiceControl = (listening) => {
+            isListening = listening;
+            micButton.classList.toggle("is-listening", listening);
+            micButton.setAttribute("aria-pressed", String(listening));
+            micButton.setAttribute(
+                "aria-label",
+                listening ? "Detener reconocimiento de voz" : "Activar el micrófono"
+            );
+            micButton.title = listening
+                ? "Detener reconocimiento de voz"
+                : "Activar el micrófono";
+
+            const microphoneIcon = micButton.querySelector(".chat-compose__icon--mic");
+            const stopIcon = micButton.querySelector(".chat-compose__icon--stop");
+
+            if (microphoneIcon && stopIcon) {
+                microphoneIcon.hidden = listening;
+                stopIcon.hidden = !listening;
+            }
+        };
+
         recognition.onstart = () => {
-            isListening = true;
-            micButton.classList.add("is-listening");
-            micButton.setAttribute("aria-pressed", "true");
-            micButton.setAttribute("aria-label", "Detener reconocimiento de voz");
+            updateVoiceControl(true);
             status.textContent = "Te estoy escuchando...";
         };
 
@@ -409,10 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         recognition.onend = () => {
-            isListening = false;
-            micButton.classList.remove("is-listening");
-            micButton.setAttribute("aria-pressed", "false");
-            micButton.setAttribute("aria-label", "Hablar con el asistente");
+            updateVoiceControl(false);
         };
 
         micButton.addEventListener("click", () => {
