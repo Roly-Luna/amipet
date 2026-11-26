@@ -1,4 +1,4 @@
-// Interaccion de texto y voz con el agente AmiPet.
+// Interaccion de texto y voz y registro de postulaciones con el agente AmiPet.
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector("#agent-form");
     const input = document.querySelector("#agent-answer");
@@ -6,17 +6,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const micButton = document.querySelector("#agent-mic");
     const messagesContainer = document.querySelector("#agent-messages");
     const status = document.querySelector("#agent-status");
+    const confirmButton = document.querySelector("#agent-confirm");
+    const applicationsLink = document.querySelector("#agent-applications-link");
 
-    if (!form || !input || !sendButton || !micButton || !messagesContainer || !status) {
+    if (!form || !input || !sendButton || !micButton || !messagesContainer || !status || !confirmButton) {
         return;
     }
 
+    const STORAGE_KEY = "amipet-postulaciones-demo-v1";
     const conversation = [];
-    const pet = document.querySelector("#agent-pet")?.textContent.trim() || "";
+    const pet = document.querySelector("#agent-pet")?.textContent.trim() || "Luna";
     const maximumMessageLength = 2000;
+    const completionMarker = "[[POSTULACION_LISTA]]";
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
+    let readyToSubmit = false;
+    let submitted = false;
 
     const renderMessageContent = (element, content) => {
         element.innerHTML = "";
@@ -60,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return { message, bubble };
     };
 
-    // Efecto de escritura progresiva caracter por caracteeeer
     const typeMessage = (bubble, fullContent, speed = 20) => {
         return new Promise((resolve) => {
             const characters = Array.from(fullContent);
@@ -141,15 +146,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("El asistente devolvio una respuesta vacia.");
             }
 
-            conversation.push({ role: "assistant", content: data.reply });
+            const isReady = data.reply.includes(completionMarker);
+            const cleanReply = data.reply.replace(completionMarker, "").trim();
+            conversation.push({ role: "assistant", content: cleanReply });
 
-            if (speakResponse) {
-                speakReply(getSpeechText(data.reply));
+            if (isReady) {
+                readyToSubmit = true;
+                confirmButton.hidden = false;
+                status.textContent = "Revisa el resumen del agente y confirma si deseas registrar tu postulacion.";
             }
 
-            await typeMessage(botMessageObj.bubble, data.reply, 18);
+            if (speakResponse) {
+                speakReply(getSpeechText(cleanReply));
+            }
 
-            if (!speakResponse) {
+            await typeMessage(botMessageObj.bubble, cleanReply, 18);
+
+            if (!speakResponse && !isReady) {
                 status.textContent = "Respuesta recibida.";
             }
         } catch (error) {
@@ -181,6 +194,64 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = "";
         sendMessage(content, speakResponse);
     };
+
+    const defaultApplications = [
+        { id: "luna", nombre: "Luna", especie: "Perro", detalle: "2 años · Mediano · Surco", estado: "review", fecha: "15 de febrero de 2026", foto: "luna" },
+        { id: "milo", nombre: "Milo", especie: "Gato", detalle: "5 años · Pequeño · Miraflores", estado: "approved", fecha: "10 de enero de 2026", foto: "milo" },
+        { id: "hachi", nombre: "Hachi", especie: "Perro", detalle: "1 año · Pequeño · San Miguel", estado: "rejected", fecha: "24 de diciembre de 2025", foto: "hachi" },
+        { id: "coco", nombre: "Coco", especie: "Gato", detalle: "3 años · Mediano · Pueblo Libre", estado: "approved", fecha: "12 de diciembre de 2025", foto: "coco" },
+        { id: "bruno", nombre: "Bruno", especie: "Perro", detalle: "4 años · Grande · Surquillo", estado: "review", fecha: "5 de diciembre de 2025", foto: "bruno" }
+    ];
+
+    const registerApplication = () => {
+        if (!readyToSubmit || submitted) return;
+
+        let applications;
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            applications = saved === null ? [...defaultApplications] : JSON.parse(saved);
+
+            if (!Array.isArray(applications)) {
+                throw new Error("El almacenamiento de postulaciones no tiene un formato valido.");
+            }
+
+            const existing = applications.find(application => application.id === "agent-luna");
+
+            if (!existing) {
+                applications.push({
+                    id: "agent-luna",
+                    nombre: pet,
+                    especie: "Perro",
+                    detalle: "2 años · Mediano · Surco",
+                    estado: "review",
+                    fecha: new Date().toLocaleDateString("es-PE", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }),
+                    foto: "luna",
+                    respuestas: conversation
+                        .filter(message => message.role === "user")
+                        .map(message => message.content)
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+            }
+
+            submitted = true;
+            confirmButton.hidden = true;
+            if (applicationsLink) applicationsLink.hidden = false;
+            addMessage(
+                "assistant",
+                "Tu postulacion para " + pet + " ya fue registrada y aparece como **En revision**. El equipo rescatista podra revisar la informacion que compartiste."
+            );
+            status.textContent = "Postulacion registrada en este navegador. No se envio a una base de datos ni a un servidor.";
+        } catch (error) {
+            status.textContent = "No se pudo registrar tu postulacion. Revisa el almacenamiento de tu navegador e intenta nuevamente.";
+        }
+    };
+
+    confirmButton.addEventListener("click", registerApplication);
 
     form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -263,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeBubble = addMessage("assistant", "").bubble;
     typeMessage(
         welcomeBubble,
-        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de tu mascota. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
+        "Hola, soy el agente AmiPet. Te ayudare a preparar tu postulacion para la adopcion de Luna. Puedes escribirme o usar el microfono para hablar. Para comenzar, cuentame como es tu vivienda.",
         15
     );
 });
