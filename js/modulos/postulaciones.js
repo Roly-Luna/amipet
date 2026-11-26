@@ -33,7 +33,7 @@ function filtrarPostulaciones(estadoSeleccionado) {
         const coincide = estadoSeleccionado === "all" ||
             obtenerEstadoPostulacion(item) === estadoSeleccionado;
 
-        item.hidden = !coincide;
+        item.style.display = coincide ? "" : "none";
 
         if (coincide) {
             resultadosVisibles += 1;
