@@ -10,7 +10,7 @@
   </title>
   <link href="../../css/styles.css" rel="stylesheet"/>
  </head>
- <body>
+ <body data-dashboard="adoptante">
   <a class="skip-link" href="#main-content">
    Saltar al contenido
   </a>
@@ -71,91 +71,16 @@
     </p>
    </section>
    <section class="layout-container page-content">
-    <div aria-label="Filtrar por estado" class="chip-list">
-     <a class="chip chip--active" href="#solicitudes">
-      Todos
-     </a>
-     <a class="chip" href="#solicitudes">
-      En revisi&oacute;n
-     </a>
-     <a class="chip" href="#solicitudes">
-      Aprobadas
-     </a>
-     <a class="chip" href="#solicitudes">
-      Rechazadas
-     </a>
+    <div aria-label="Filtrar postulaciones por estado" class="chip-list" role="group">
+     <button class="chip chip--active" type="button" data-status-filter="all" aria-pressed="true">Todos</button>
+     <button class="chip" type="button" data-status-filter="review" aria-pressed="false">En revisi&oacute;n</button>
+     <button class="chip" type="button" data-status-filter="approved" aria-pressed="false">Aprobadas</button>
+     <button class="chip" type="button" data-status-filter="rejected" aria-pressed="false">Rechazadas</button>
     </div>
-    <div class="list-stack" id="solicitudes">
-     <article class="list-item">
-      <div aria-label="Fotograf&iacute;a de Luna" class="pet-photo pet-photo--luna" role="img">
-      </div>
-      <div class="list-item__main">
-       <header class="pet-card__top">
-        <h3>
-         Luna
-        </h3>
-        <span class="status status--review">
-         En revisi&oacute;n
-        </span>
-       </header>
-       <p>
-        Perro &middot; 2 a&ntilde;os &middot; Mediano &middot; Surco
-       </p>
-       <p>
-        Postulado el: 15 de febrero de 2026
-       </p>
-      </div>
-      <a class="button button--outline button--small" href="../adopcion/mascota-luna.html">
-       Ver detalle
-      </a>
-     </article>
-     <article class="list-item">
-      <div aria-label="Fotograf&iacute;a de Milo" class="pet-photo pet-photo--milo" role="img">
-      </div>
-      <div class="list-item__main">
-       <header class="pet-card__top">
-        <h3>
-         Milo
-        </h3>
-        <span class="status status--approved">
-         Aprobada
-        </span>
-       </header>
-       <p>
-        Gato &middot; 5 a&ntilde;os &middot; Peque&ntilde;o &middot; Miraflores
-       </p>
-       <p>
-        Postulado el: 10 de enero de 2026
-       </p>
-      </div>
-      <a class="button button--outline button--small" href="../adopcion/mascota-luna.html">
-       Ver detalle
-      </a>
-     </article>
-     <article class="list-item">
-      <div aria-label="Fotograf&iacute;a de Hachi" class="pet-photo pet-photo--hachi" role="img">
-      </div>
-      <div class="list-item__main">
-       <header class="pet-card__top">
-        <h3>
-         Hachi
-        </h3>
-        <span class="status status--rejected">
-         Rechazada
-        </span>
-       </header>
-       <p>
-        Perro &middot; 1 a&ntilde;o &middot; Peque&ntilde;o &middot; San Miguel
-       </p>
-       <p>
-        Postulado el: 24 de diciembre de 2025
-       </p>
-      </div>
-      <a class="button button--outline button--small" href="../adopcion/mascota-luna.html">
-       Ver detalle
-      </a>
-     </article>
-    </div>
+    <p class="text text--muted" id="applications-count" aria-live="polite"></p>
+    <div class="list-stack" id="solicitudes" aria-live="polite"></div>
+    <p class="text text--muted" id="applications-empty" hidden>No tienes postulaciones en este estado.</p>
+    <p class="form-field__help">Cinco postulaciones de ejemplo para probar los estados. Las nuevas postulaciones se guardan en este navegador.</p>
    </section>
   </main>
   <footer class="site-footer" id="redes">
@@ -231,5 +156,7 @@
     </div>
    </div>
   </footer>
- </body>
+  <script src="../../js/modulos/autenticacion.js" defer></script>
+ <script src="../../js/modulos/postulaciones.js" defer></script>
+</body>
 </html>
