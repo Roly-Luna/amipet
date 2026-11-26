@@ -53,6 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
         label.textContent = role === "user" ? "Tu" : "Agente AmiPet";
         bubble.className = "chat-message__bubble";
         renderMessageContent(bubble, content);
+        if (role==="assitant" && content==="Escribiendo..."){
+            bubble.style.fontWeight="bold";
+        }
         message.append(label, bubble);
         messagesContainer.append(message);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -119,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent = "AmiPet esta escribiendo...";
 
         const botMessageObj = addMessage("assistant", "Escribiendo...");
+        botMessageObj.bubble.style.fontWeight="bold";
 
         try {
             const response = await fetch("/api/chat", {
