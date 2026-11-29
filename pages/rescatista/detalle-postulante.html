@@ -10,7 +10,7 @@
   </title>
   <link href="../../css/styles.css" rel="stylesheet"/>
  </head>
- <body>
+ <body data-role="rescatista">
   <a class="skip-link" href="#main-content">
    Saltar al contenido
   </a>
@@ -50,7 +50,7 @@
      </a>
     </nav>
     <div class="site-header__actions">
-     <a class="button button--outline" href="../auth/login.html">
+     <a class="button button--outline" data-logout href="../auth/login.html">
       Salir
      </a>
     </div>
@@ -76,70 +76,20 @@
         DP
        </div>
        <div>
-        <h2>
-         Diego P&eacute;rez
-        </h2>
-        <p class="text text--muted">
-         Postulaci&oacute;n para Luna &middot; 24 de enero de 2026
-        </p>
+        <h2 id="applicant-name">Postulante</h2>
+        <p class="text text--muted" id="applicant-meta"></p>
        </div>
-       <span class="status status--approved applicant-detail__compatibility">
-        96% de compatibilidad
-       </span>
+       <span class="status status--review applicant-detail__compatibility" id="applicant-score">Puntaje pendiente</span>
       </div>
       <h3 class="applicant-detail__section-title">
        Informaci&oacute;n considerada
       </h3>
-      <div class="info-row">
-       <span>
-        Tipo de vivienda
-       </span>
-       <span>
-        Casa
-       </span>
-      </div>
-      <div class="info-row">
-       <span>
-        Patio o jard&iacute;n
-       </span>
-       <span>
-        S&iacute;
-       </span>
-      </div>
-      <div class="info-row">
-       <span>
-        Experiencia previa
-       </span>
-       <span>
-        Ha tenido mascotas
-       </span>
-      </div>
-      <div class="info-row">
-       <span>
-        Otros animales
-       </span>
-       <span>
-        Un gato
-       </span>
-      </div>
-      <div class="info-row">
-       <span>
-        Horas sola al d&iacute;a
-       </span>
-       <span>
-        4 horas
-       </span>
-      </div>
-      <div class="info-row">
-       <span>
-        Motivaci&oacute;n
-       </span>
-       <span>
-        Compa&ntilde;&iacute;a y cuidado responsable
-       </span>
-      </div>
-      <div class="note-box applicant-detail__note">
-       La compatibilidad es una referencia de apoyo. Revisa los datos y toma la decisi&oacute;n final de forma humana y responsable.
+      <div id="applicant-answers"></div>
+      <h3 class="applicant-detail__section-title">Criterios del puntaje orientativo</h3>
+      <div id="applicant-score-breakdown"></div>
+      <div id="applicant-status" aria-live="polite"></div>
+            <div class="note-box applicant-detail__note">
+       El puntaje es orientativo y se basa en las respuestas registradas. Revisa la información completa y toma la decisión final de forma humana y responsable.
       </div>
      </article>
      <aside class="panel">
@@ -150,9 +100,10 @@
        Puedes coordinar una conversaci&oacute;n o registrar el estado de la postulaci&oacute;n.
       </p>
       <div class="info-panel__actions">
-       <a class="button button--primary" href="programar-seguimiento.html">
-        Programar seguimiento
-       </a>
+       <button class="button button--primary" id="approve-application" type="button">Elegir postulante</button>
+       <button class="button button--outline" id="reject-application" type="button">Rechazar postulación</button>
+       <p class="text text--muted" id="applicant-decision-message" aria-live="polite"></p>
+       <a class="button button--outline" href="programar-seguimiento.html">Programar seguimiento</a>
        <a class="button button--outline" href="solicitudes.html">
         Volver a la lista
        </a>
@@ -234,5 +185,8 @@
     </div>
    </div>
   </footer>
+   <script src="../../js/modulos/datos-adopcion.js" defer></script>
+  <script src="../../js/modulos/autenticacion.js" defer></script>
+  <script src="../../js/modulos/gestion-rescatista.js" defer></script>
  </body>
 </html>
