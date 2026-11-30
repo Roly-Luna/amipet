@@ -80,7 +80,21 @@
         const select = document.querySelector("#select-pet");
         const empty = document.querySelector("#rescuer-applications-empty");
         const count = document.querySelector("#rescuer-applications-count");
+        const feedback = document.querySelector("#decision-feedback");
         if (!body || !select) return;
+
+        if (feedback) {
+            const result = new URLSearchParams(window.location.search).get("result");
+            if (result === "approved") {
+                feedback.textContent = "Postulación aprobada. Las demás solicitudes pendientes de esta mascota fueron rechazadas.";
+                feedback.hidden = false;
+            } else if (result === "rejected") {
+                feedback.textContent = "Postulación rechazada. El estado quedó actualizado.";
+                feedback.hidden = false;
+                feedback.classList.remove("status--approved");
+                feedback.classList.add("status--neutral");
+            }
+        }
 
         const pets = data.getPetsForRescuer(session.email);
         select.replaceChildren(
