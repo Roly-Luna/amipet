@@ -10,3 +10,9 @@
   to = "/.netlify/functions/chat"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/speech"
+  to = "/.netlify/functions/speech"
+  status = 200
+  force = true
