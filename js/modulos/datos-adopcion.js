@@ -90,12 +90,50 @@
         return assigned;
     }
 
+    function ensurePetsAssigned() {
+        const users = getUsers();
+        const rescuers = users.filter(user => user.role === "rescatista");
+        const pets = readArray(KEYS.pets);
+        const defaultRescuer = rescuers[0];
+
+        if (!defaultRescuer) {
+            return pets;
+        }
+
+        const source = pets.length ? pets : PETS_CATALOG;
+        let changed = false;
+        const assigned = source.map(pet => {
+            const currentRescuer = rescuers.find(
+                user => user.email === pet.rescuerEmail
+            );
+
+            if (currentRescuer) {
+                return pet;
+            }
+
+            changed = true;
+            return {
+                ...pet,
+                rescuerEmail: defaultRescuer.email,
+                status: pet.status || "available"
+            };
+        });
+
+        if (changed || !pets.length) {
+            if (!saveArray(KEYS.pets, assigned)) {
+                throw new Error("No se pudieron preparar las mascotas para la cuenta rescatista.");
+            }
+        }
+
+        return assigned;
+    }
+
     function getPetsForRescuer(email) {
-        return readArray(KEYS.pets).filter(pet => pet.rescuerEmail === email);
+        return ensurePetsAssigned().filter(pet => pet.rescuerEmail === email);
     }
 
     function getPetById(petId) {
-        const stored = readArray(KEYS.pets).find(pet => pet.id === petId);
+        const stored = ensurePetsAssigned().find(pet => pet.id === petId);
         const catalogPet = PETS_CATALOG.find(pet => pet.id === petId);
         return catalogPet ? { ...catalogPet, ...(stored || {}) } : null;
     }
@@ -301,6 +339,7 @@
         getUsers,
         requireRole,
         seedPetsForRescuer,
+        ensurePetsAssigned,
         getPetsForRescuer,
         getPetById,
         createApplication,
