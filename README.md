@@ -30,11 +30,11 @@ AmiPet es una plataforma web para promover la adopción responsable de mascotas.
 
    La voz se selecciona desde la biblioteca de ElevenLabs. Copia su ID en `ELEVENLABS_VOICE_ID`. Se recomienda probar una voz en español latino, clara y cálida.
 
-7. Iniciar el proyecto:
+8. Iniciar el proyecto:
 
    `npm start`
 
-8. Abrir en el navegador:
+9. Abrir en el navegador:
 
    `http://localhost:8888`
 
