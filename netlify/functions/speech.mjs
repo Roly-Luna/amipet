@@ -60,9 +60,22 @@ export default async (request) => {
         );
 
         if (!response.ok) {
-            console.error("ElevenLabs TTS error:", response.status);
+            let providerMessage = "La solicitud de voz fue rechazada.";
+            try {
+                const errorBody = await response.json();
+                const detail = errorBody?.detail;
+                providerMessage = typeof detail === "string"
+                    ? detail
+                    : (detail?.message || errorBody?.message || providerMessage);
+            } catch {
+                // No todos los errores del proveedor incluyen JSON.
+            }
+
+            console.error("ElevenLabs TTS error:", response.status, providerMessage);
             return jsonResponse({
-                error: "ElevenLabs no pudo generar el audio. Se utilizara la voz del navegador."
+                error: "ElevenLabs no pudo generar el audio.",
+                providerStatus: response.status,
+                providerMessage
             }, 502);
         }
 
