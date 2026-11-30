@@ -30,12 +30,47 @@
 <section class="section section--white" id="pets" aria-labelledby="pets-title">
 <div class="layout-container">
 <header class="section__head"><h2 id="pets-title">Mascotas disponibles</h2></header>
-<div class="chip-list" aria-label="Filtros de mascotas"><a class="chip chip--active" href="pages/adopcion/catalogo.html#mascotas">Perro</a><a class="chip" href="pages/adopcion/catalogo.html#mascotas">Gato</a><a class="chip" href="pages/adopcion/catalogo.html#mascotas">Edad</a><a class="chip" href="pages/adopcion/catalogo.html#mascotas">Tamaño</a><a class="chip" href="pages/adopcion/catalogo.html#mascotas">Distrito</a></div>
+<div class="home-pet-filters" aria-label="Filtros de mascotas">
+<div class="chip-list" role="group" aria-label="Filtrar por especie">
+<button class="chip chip--active" type="button" data-home-species="all" aria-pressed="true">Todas</button>
+<button class="chip" type="button" data-home-species="Perro" aria-pressed="false">Perro</button>
+<button class="chip" type="button" data-home-species="Gato" aria-pressed="false">Gato</button>
+</div>
+<div class="home-pet-filters__selects">
+<label>Edad
+<select id="home-pet-age">
+<option value="">Cualquier edad</option>
+<option value="1">1 año</option>
+<option value="2">2 años</option>
+<option value="4">4 años</option>
+<option value="5">5 años</option>
+</select>
+</label>
+<label>Tamaño
+<select id="home-pet-size">
+<option value="">Cualquier tamaño</option>
+<option value="Pequeño">Pequeño</option>
+<option value="Mediano">Mediano</option>
+<option value="Grande">Grande</option>
+</select>
+</label>
+<label>Distrito
+<select id="home-pet-district">
+<option value="">Todos los distritos</option>
+<option value="Surco">Surco</option>
+<option value="Miraflores">Miraflores</option>
+<option value="Pueblo Libre">Pueblo Libre</option>
+<option value="San Miguel">San Miguel</option>
+</select>
+</label>
+</div>
+<p class="text text--muted" id="home-pet-results" aria-live="polite">Se muestran 4 mascotas.</p>
+</div>
 <div class="pet-grid">
-<article class="pet-card"><div class="pet-photo pet-photo--luna" role="img" aria-label="Fotografía de Luna"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Luna</h3><p class="pet-card__meta">Perro · 4 años · Mediano · Surco</p><a class="button button--outline button--block" href="pages/adopcion/mascota-luna.html">Ver perfil</a></div></article>
-<article class="pet-card"><div class="pet-photo pet-photo--milo" role="img" aria-label="Fotografía de Milo"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Milo</h3><p class="pet-card__meta">Gato · 5 años · Pequeño · Miraflores</p><a class="button button--outline button--block" href="pages/adopcion/mascota-milo.html">Ver perfil</a></div></article>
-<article class="pet-card"><div class="pet-photo pet-photo--hachi" role="img" aria-label="Fotografía de Hachi"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Hachi</h3><p class="pet-card__meta">Perro · 1 año · Pequeño · Pueblo Libre</p><a class="button button--outline button--block" href="pages/adopcion/mascota-hachi.html">Ver perfil</a></div></article>
-<article class="pet-card"><div class="pet-photo pet-photo--bruno" role="img" aria-label="Fotografía de Bruno"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Bruno</h3><p class="pet-card__meta">Perro · 4 años · Mediano · San Miguel</p><a class="button button--outline button--block" href="pages/adopcion/mascota-bruno.html">Ver perfil</a></div></article>
+<article class="pet-card" data-species="Perro" data-age="2" data-size="Mediano" data-district="Surco"><div class="pet-photo pet-photo--luna" role="img" aria-label="Fotografía de Luna"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Luna</h3><p class="pet-card__meta">Perro · 4 años · Mediano · Surco</p><a class="button button--outline button--block" href="pages/adopcion/mascota-luna.html">Ver perfil</a></div></article>
+<article class="pet-card" data-species="Gato" data-age="5" data-size="Pequeño" data-district="Miraflores"><div class="pet-photo pet-photo--milo" role="img" aria-label="Fotografía de Milo"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Milo</h3><p class="pet-card__meta">Gato · 5 años · Pequeño · Miraflores</p><a class="button button--outline button--block" href="pages/adopcion/mascota-milo.html">Ver perfil</a></div></article>
+<article class="pet-card" data-species="Perro" data-age="1" data-size="Pequeño" data-district="Pueblo Libre"><div class="pet-photo pet-photo--hachi" role="img" aria-label="Fotografía de Hachi"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Hachi</h3><p class="pet-card__meta">Perro · 1 año · Pequeño · Pueblo Libre</p><a class="button button--outline button--block" href="pages/adopcion/mascota-hachi.html">Ver perfil</a></div></article>
+<article class="pet-card" data-species="Perro" data-age="4" data-size="Mediano" data-district="San Miguel"><div class="pet-photo pet-photo--bruno" role="img" aria-label="Fotografía de Bruno"></div><div class="pet-card__body"><header class="pet-card__top"><span class="status status--available">Disponible</span></header><h3>Bruno</h3><p class="pet-card__meta">Perro · 4 años · Mediano · San Miguel</p><a class="button button--outline button--block" href="pages/adopcion/mascota-bruno.html">Ver perfil</a></div></article>
 </div>
 </div>
 </section>
@@ -49,5 +84,6 @@
 <section class="landing-cta"><div class="layout-container cta-panel"><div><h2>¿Es tu primera adopción? Revisa nuestras guías y el Centro de ayuda para dar el mejor hogar posible.</h2></div><a class="button button--primary" href="pages/educacion/guias.html">Ver guías</a></div></section>
 </main>
 <footer class="site-footer"><div class="layout-container"><div class="site-footer__grid"><div class="site-footer__about"><a class="brand" href="index.html">AmiPet</a><p>Plataforma de adopción responsable para conectar de forma segura a adoptantes amorosos y rescatistas dedicados.</p></div><section class="site-footer__column"><h3>Plataforma</h3><nav class="site-footer__links" aria-label="Enlaces de plataforma"><a href="pages/publico/quienes-somos.html">Quiénes somos</a><a href="pages/educacion/centro-ayuda.html">Centro de ayuda</a></nav></section><section class="site-footer__column"><h3>Legal</h3><nav class="site-footer__links" aria-label="Enlaces legales"><a href="pages/publico/terminos.html">Términos y condiciones</a><a href="pages/publico/privacidad.html">Política de privacidad</a></nav></div><div class="site-footer__bottom"><span>© 2026 AmiPet. Todos los derechos reservados.</span><span>Adoptando amor, salvando vidas.</span></div></div></footer>
+<script defer src="js/modulos/mascotas-inicio.js"></script>
 </body>
 </html>
