@@ -14,8 +14,9 @@ export default async (request) => {
 
     const apiKey = process.env.ELEVENLABS_API_KEY;
     const voiceId = process.env.ELEVENLABS_VOICE_ID;
+    const modelId = process.env.ELEVENLABS_MODEL_ID;
 
-    if (!apiKey || !voiceId) {
+    if (!apiKey || !voiceId || !modelId) {
         return jsonResponse({
             error: "La voz de ElevenLabs no esta configurada. Se utilizara la voz del navegador."
         }, 503);
@@ -47,7 +48,7 @@ export default async (request) => {
                 },
                 body: JSON.stringify({
                     text,
-                    model_id: process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2_5",
+                    model_id: modelId,
                     language_code: "es",
                     voice_settings: {
                         stability: 0.55,
