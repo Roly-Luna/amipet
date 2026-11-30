@@ -2253,3 +2253,14 @@ details.faq-item p {
         min-height: 0;
     }
 }
+
+
+/* Chat messages: readable default weight with restrained emphasis */
+.chat-message__bubble {
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+.chat-message__bubble strong {
+    font-weight: 600;
+}
