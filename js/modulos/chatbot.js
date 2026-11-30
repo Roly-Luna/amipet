@@ -207,7 +207,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     // La respuesta puede no contener JSON.
                 }
                 const reason = details.providerStatus
-                    ? "ElevenLabs respondio HTTP " + details.providerStatus + "."
+                    ? "ElevenLabs respondio HTTP " + details.providerStatus +
+                        (details.providerMessage ? ": " + details.providerMessage : ".")
                     : (details.error || "ElevenLabs no pudo generar el audio.");
                 throw new Error(reason);
             }
