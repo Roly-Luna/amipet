@@ -14,8 +14,9 @@ export default async (request) => {
 
     const apiKey = process.env.ELEVENLABS_API_KEY;
     const voiceId = process.env.ELEVENLABS_VOICE_ID;
+    const modelId = process.env.ELEVENLABS_MODEL_ID;
 
-    if (!apiKey || !voiceId) {
+    if (!apiKey || !voiceId || !modelId) {
         return jsonResponse({
             error: "La voz de ElevenLabs no esta configurada. Se utilizara la voz del navegador."
         }, 503);
@@ -47,7 +48,7 @@ export default async (request) => {
                 },
                 body: JSON.stringify({
                     text,
-                    model_id: process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2_5",
+                    model_id: modelId,
                     language_code: "es",
                     voice_settings: {
                         stability: 0.55,
@@ -60,9 +61,22 @@ export default async (request) => {
         );
 
         if (!response.ok) {
-            console.error("ElevenLabs TTS error:", response.status);
+            let providerMessage = "La solicitud de voz fue rechazada.";
+            try {
+                const errorBody = await response.json();
+                const detail = errorBody?.detail;
+                providerMessage = typeof detail === "string"
+                    ? detail
+                    : (detail?.message || errorBody?.message || providerMessage);
+            } catch {
+                // No todos los errores del proveedor incluyen JSON.
+            }
+
+            console.error("ElevenLabs TTS error:", response.status, providerMessage);
             return jsonResponse({
-                error: "ElevenLabs no pudo generar el audio. Se utilizara la voz del navegador."
+                error: "ElevenLabs no pudo generar el audio.",
+                providerStatus: response.status,
+                providerMessage
             }, 502);
         }
 
