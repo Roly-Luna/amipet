@@ -266,6 +266,33 @@ function configurarCerrarSesion() {
     });
 }
 
+function configurarNavegacionSesion() {
+    const acciones = document.querySelector(".site-header__actions");
+    const sesion = obtenerSesion();
+    if (!acciones || !sesion || !["adoptante", "rescatista"].includes(sesion.role)) return;
+
+    const rutaPanel = sesion.role === "rescatista"
+        ? "../rescatista/dashboard.html"
+        : "../adoptante/panel-adoptante.html";
+    const textoPanel = sesion.role === "rescatista" ? "Panel rescatista" : "Mi cuenta";
+
+    acciones.replaceChildren();
+
+    const enlaceCuenta = document.createElement("a");
+    enlaceCuenta.className = "button button--outline";
+    enlaceCuenta.href = rutaPanel;
+    enlaceCuenta.textContent = textoPanel;
+    enlaceCuenta.setAttribute("aria-label", "Ir a " + textoPanel.toLowerCase());
+
+    const enlaceSalir = document.createElement("a");
+    enlaceSalir.className = "button button--primary";
+    enlaceSalir.href = "../auth/login.html";
+    enlaceSalir.dataset.logout = "";
+    enlaceSalir.textContent = "Cerrar sesión";
+
+    acciones.append(enlaceCuenta, enlaceSalir);
+}
+
 function configurarLogin() {
     const formulario = document.querySelector("#login-form");
     const mensaje = document.querySelector("#login-error");
@@ -310,5 +337,6 @@ document.addEventListener("DOMContentLoaded", () => {
     configurarPrimerPasoRescatista();
     configurarSegundoPasoRescatista();
     protegerDashboard();
+    configurarNavegacionSesion();
     configurarCerrarSesion();
 });
