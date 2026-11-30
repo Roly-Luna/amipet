@@ -148,9 +148,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    const speakWithBrowser = (content) => {
+    const speakWithBrowser = (content, fallbackMessage = "") => {
         if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-            status.textContent = "La respuesta se recibio, pero este navegador no permite reproducir voz.";
+            status.textContent = "No se pudo reproducir audio en este navegador.";
             return;
         }
 
@@ -160,10 +160,12 @@ document.addEventListener("DOMContentLoaded", () => {
         utterance.rate = 0.96;
         utterance.pitch = 1;
         utterance.onstart = () => {
-            status.textContent = "AmiPet esta respondiendo por voz...";
+            status.textContent = fallbackMessage
+                ? fallbackMessage + " Reproduciendo voz del navegador..."
+                : "AmiPet esta respondiendo por voz...";
         };
         utterance.onend = () => {
-            status.textContent = "Respuesta recibida.";
+            status.textContent = fallbackMessage || "Respuesta recibida.";
         };
         utterance.onerror = () => {
             status.textContent = "No se pudo reproducir la respuesta por voz.";
@@ -172,12 +174,22 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     let activeAudio = null;
-    const speakReply = async (content) => {
+    let activeAudioUrl = null;
+    const stopActiveAudio = () => {
         if (activeAudio) {
             activeAudio.pause();
+            activeAudio.removeAttribute("src");
+            activeAudio.load();
             activeAudio = null;
         }
+        if (activeAudioUrl) {
+            URL.revokeObjectURL(activeAudioUrl);
+            activeAudioUrl = null;
+        }
+    };
 
+    const speakReply = async (content) => {
+        stopActiveAudio();
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
         try {
@@ -187,27 +199,43 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ text: content })
             });
 
-            if (!response.ok) throw new Error("ElevenLabs no esta configurado o no pudo generar el audio.");
+            if (!response.ok) {
+                let details = {};
+                try {
+                    details = await response.json();
+                } catch {
+                    // La respuesta puede no contener JSON.
+                }
+                const reason = details.providerStatus
+                    ? "ElevenLabs respondio HTTP " + details.providerStatus + "."
+                    : (details.error || "ElevenLabs no pudo generar el audio.");
+                throw new Error(reason);
+            }
 
             const audioBlob = await response.blob();
-            const audioUrl = URL.createObjectURL(audioBlob);
-            const audio = new Audio(audioUrl);
+            if (!audioBlob.size || !audioBlob.type.includes("audio")) {
+                throw new Error("ElevenLabs no devolvio un archivo de audio valido.");
+            }
+
+            activeAudioUrl = URL.createObjectURL(audioBlob);
+            const audio = new Audio(activeAudioUrl);
             activeAudio = audio;
             audio.onended = () => {
-                URL.revokeObjectURL(audioUrl);
-                if (activeAudio === audio) activeAudio = null;
+                stopActiveAudio();
                 status.textContent = "Respuesta recibida.";
             };
             audio.onerror = () => {
-                URL.revokeObjectURL(audioUrl);
-                if (activeAudio === audio) activeAudio = null;
-                speakWithBrowser(content);
+                stopActiveAudio();
+                speakWithBrowser(content, "No se pudo reproducir el audio de ElevenLabs.");
             };
             status.textContent = "AmiPet esta preparando su voz...";
             await audio.play();
-        } catch {
-            // Si ElevenLabs no esta configurado, se conserva la voz nativa del navegador.
-            speakWithBrowser(content);
+        } catch (error) {
+            stopActiveAudio();
+            const reason = error.name === "NotAllowedError"
+                ? "El navegador bloqueo la reproduccion automatica del audio."
+                : error.message;
+            speakWithBrowser(content, reason + " Se utilizara la voz del navegador.");
         }
     };
 
@@ -254,11 +282,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 status.textContent = "Revisa el resumen del agente y confirma si deseas registrar tu postulacion.";
             }
 
-            await typeMessage(botMessageObj.bubble, cleanReply, 18);
+            // En mensajes dictados, solicitar el audio en paralelo con la animacion del texto.
+            // Asi la voz empieza apenas ElevenLabs devuelve el audio, sin esperar a que termine el efecto de escritura.
+            const speechTask = speakResponse
+                ? speakReply(getSpeechText(cleanReply))
+                : Promise.resolve();
 
-            if (speakResponse) {
-                await speakReply(getSpeechText(cleanReply));
-            }
+            await Promise.all([
+                typeMessage(botMessageObj.bubble, cleanReply, 18),
+                speechTask
+            ]);
 
             if (!speakResponse && !isReady) {
                 status.textContent = "Respuesta recibida.";
