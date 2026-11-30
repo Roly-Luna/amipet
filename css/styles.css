@@ -237,6 +237,34 @@ p {
 .button--outline:hover {
     background: var(--soft-purple);
 }
+
+.button--decision-approve {
+    background: var(--success);
+    border: 1px solid var(--success);
+    color: #fff;
+}
+
+.button--decision-approve:hover {
+    background: #58a85d;
+    border-color: #58a85d;
+}
+
+.button--decision-reject {
+    background: rgba(239, 83, 80, .12);
+    border: 1px solid transparent;
+    color: var(--error);
+}
+
+.button--decision-reject:hover {
+    background: rgba(239, 83, 80, .2);
+}
+
+.button--decision-approve:disabled,
+.button--decision-reject:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
 .button--secondary {
     background: var(--secondary);
     color: #333;
@@ -581,7 +609,7 @@ p {
     color: var(--text-soft);
 }
 .site-footer {
-    background: #fff;
+    background: var(--surface);
     border-top: 1px solid var(--border);
     padding: 44px 0 22px;
 }

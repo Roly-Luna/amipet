@@ -255,10 +255,28 @@
             throw new Error("No se encontró la postulación para esta cuenta rescatista.");
         }
 
+        if (target.status !== "review") {
+            throw new Error("Esta postulación ya tiene una decisión registrada.");
+        }
+
+        const anotherApproved = applications.some(application =>
+            application.petId === target.petId &&
+            application.rescuerEmail === rescuerEmail &&
+            application.id !== target.id &&
+            application.status === "approved"
+        );
+
+        if (status === "approved" && anotherApproved) {
+            throw new Error("Esta mascota ya tiene una postulación aprobada.");
+        }
+
         const now = new Date().toISOString();
         target.status = status;
         target.updatedAt = now;
         target.decidedAt = now;
+        target.decisionNote = status === "approved"
+            ? "El rescatista seleccionó esta postulación."
+            : "El rescatista rechazó esta postulación.";
 
         if (status === "approved") {
             applications.forEach(application => {
