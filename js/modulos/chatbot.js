@@ -74,6 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
+    let isSending = false;
+    let voiceResultHandled = false;
     let readyToSubmit = false;
     let submitted = false;
 
@@ -112,9 +114,6 @@ document.addEventListener("DOMContentLoaded", () => {
         label.textContent = role === "user" ? "Tu" : "Agente AmiPet";
         bubble.className = "chat-message__bubble";
         renderMessageContent(bubble, content);
-        if (role==="assitant" && content==="Escribiendo..."){
-            bubble.style.fontWeight="bold";
-        }
         message.append(label, bubble);
         messagesContainer.append(message);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -149,16 +148,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    const speakReply = (content) => {
+    const speakWithBrowser = (content) => {
         if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-            status.textContent = "Tu navegador no permite reproducir respuestas por voz.";
+            status.textContent = "La respuesta se recibio, pero este navegador no permite reproducir voz.";
             return;
         }
 
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(content);
         utterance.lang = "es-PE";
-        utterance.rate = 1;
+        utterance.rate = 0.96;
+        utterance.pitch = 1;
         utterance.onstart = () => {
             status.textContent = "AmiPet esta respondiendo por voz...";
         };
@@ -171,7 +171,49 @@ document.addEventListener("DOMContentLoaded", () => {
         window.speechSynthesis.speak(utterance);
     };
 
+    let activeAudio = null;
+    const speakReply = async (content) => {
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+        try {
+            const response = await fetch("/api/speech", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: content })
+            });
+
+            if (!response.ok) throw new Error("ElevenLabs no esta configurado o no pudo generar el audio.");
+
+            const audioBlob = await response.blob();
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const audio = new Audio(audioUrl);
+            activeAudio = audio;
+            audio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                if (activeAudio === audio) activeAudio = null;
+                status.textContent = "Respuesta recibida.";
+            };
+            audio.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                if (activeAudio === audio) activeAudio = null;
+                speakWithBrowser(content);
+            };
+            status.textContent = "AmiPet esta preparando su voz...";
+            await audio.play();
+        } catch {
+            // Si ElevenLabs no esta configurado, se conserva la voz nativa del navegador.
+            speakWithBrowser(content);
+        }
+    };
+
     const sendMessage = async (content, speakResponse = false) => {
+        if (isSending) return;
+        isSending = true;
         conversation.push({ role: "user", content });
 
         sendButton.disabled = true;
@@ -180,7 +222,6 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent = "AmiPet esta escribiendo...";
 
         const botMessageObj = addMessage("assistant", "Escribiendo...");
-        botMessageObj.bubble.style.fontWeight="bold";
 
         try {
             const response = await fetch("/api/chat", {
@@ -213,11 +254,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 status.textContent = "Revisa el resumen del agente y confirma si deseas registrar tu postulacion.";
             }
 
-            if (speakResponse) {
-                speakReply(getSpeechText(cleanReply));
-            }
-
             await typeMessage(botMessageObj.bubble, cleanReply, 18);
+
+            if (speakResponse) {
+                await speakReply(getSpeechText(cleanReply));
+            }
 
             if (!speakResponse && !isReady) {
                 status.textContent = "Respuesta recibida.";
@@ -227,6 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
             botMessageObj.message.remove();
             status.textContent = error.message;
         } finally {
+            isSending = false;
             sendButton.disabled = false;
             input.disabled = false;
             micButton.disabled = !recognition;
@@ -235,6 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const submitMessage = (speakResponse = false) => {
+        if (isSending) return;
         const content = input.value.trim();
 
         if (!content) {
@@ -315,24 +358,35 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         recognition.onstart = () => {
+            voiceResultHandled = false;
             updateVoiceControl(true);
             status.textContent = "Te estoy escuchando...";
         };
 
         recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript.trim();
+            if (voiceResultHandled || isSending) return;
+
+            let transcript = "";
+            for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                const result = event.results[index];
+                if (result.isFinal) transcript += result[0].transcript + " ";
+            }
+            transcript = transcript.trim();
 
             if (!transcript) {
                 status.textContent = "No se reconocio ningun mensaje. Intenta nuevamente.";
                 return;
             }
 
+            voiceResultHandled = true;
             input.value = transcript;
             status.textContent = "Transcripcion lista. Enviando a AmiPet...";
+            recognition.stop();
             submitMessage(true);
         };
 
         recognition.onerror = (event) => {
+            voiceResultHandled = true;
             const messages = {
                 "not-allowed": "Debes permitir el acceso al microfono en tu navegador.",
                 "no-speech": "No se detecto voz. Intenta hablar nuevamente.",
