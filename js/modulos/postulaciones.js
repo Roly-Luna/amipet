@@ -40,7 +40,8 @@
         );
 
         const detail = element("a", "button button--outline button--small", "Ver mascota");
-        detail.href = "../adopcion/catalogo.html";
+        detail.href = "../adopcion/mascota-" + encodeURIComponent(application.petId) + ".html";
+        detail.setAttribute("aria-label", "Ver perfil de " + application.nombre);
 
         card.append(photo, content, detail);
         card.dataset.status = application.status;
