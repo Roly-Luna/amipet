@@ -581,7 +581,7 @@ p {
     color: var(--text-soft);
 }
 .site-footer {
-    background: #fff;
+    background: var(--color-page);
     border-top: 1px solid var(--border);
     padding: 44px 0 22px;
 }
