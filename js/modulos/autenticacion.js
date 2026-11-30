@@ -87,6 +87,7 @@ async function registrarUsuario(datos, rol, perfil = {}, credenciales = null) {
         username,
         email,
         phone: String(datos.phone || "").trim(),
+        documentId: String(datos.documentId || "").trim(),
         role: rol,
         profile: perfil,
         salt: credencialesFinales.salt,
@@ -98,6 +99,10 @@ async function registrarUsuario(datos, rol, perfil = {}, credenciales = null) {
     try {
         localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(usuarios));
         sessionStorage.removeItem(CLAVE_BORRADOR);
+
+        if (rol === "rescatista" && window.AmiPetData) {
+            window.AmiPetData.seedPetsForRescuer(email);
+        }
     } catch {
         throw new Error("No se pudo guardar la cuenta en este navegador.");
     }
@@ -124,8 +129,11 @@ function configurarRegistroAdoptante() {
                 username: datos.get("usuario"),
                 email: datos.get("email"),
                 phone: datos.get("celular"),
+                documentId: datos.get("dni"),
                 password: datos.get("password")
-            }, "adoptante");
+            }, "adoptante", {
+                documentId: String(datos.get("dni") || "").trim()
+            });
         } catch (error) {
             mostrarMensaje(mensaje, error.message || "No se pudo crear la cuenta.");
         }
@@ -151,6 +159,7 @@ function configurarPrimerPasoRescatista() {
                 name: String(datos.get("nombre") || "").trim(),
                 email: normalizar(datos.get("email")),
                 phone: String(datos.get("celular") || "").trim(),
+                documentId: String(datos.get("documento") || "").trim(),
                 salt: credenciales.salt,
                 passwordHash: credenciales.passwordHash
             };
@@ -199,7 +208,8 @@ function configurarSegundoPasoRescatista() {
                 name: borrador.name,
                 username: borrador.email,
                 email: borrador.email,
-                phone: borrador.phone
+                phone: borrador.phone,
+                documentId: borrador.documentId
             }, "rescatista", {
                 type: tipo,
                 organization: organizacion,
@@ -226,21 +236,22 @@ function obtenerSesion() {
 
 function protegerDashboard() {
     const dashboard = document.body.dataset.dashboard;
-    if (!dashboard) return;
+    const roleRequired = document.body.dataset.role || dashboard;
+    if (!roleRequired) return;
 
     const sesion = obtenerSesion();
-    if (!sesion || sesion.role !== dashboard) {
+    if (!sesion || sesion.role !== roleRequired) {
         window.location.replace("../auth/login.html");
         return;
     }
 
     const titulo = document.querySelector(".dashboard-layout__heading h1");
-    if (titulo && dashboard === "adoptante") {
+    if (titulo && roleRequired === "adoptante") {
         titulo.textContent = "¡Bienvenido de vuelta, " + sesion.name + "!";
     }
 
     const nombreRescatista = document.querySelector(".sidebar__title");
-    if (nombreRescatista && dashboard === "rescatista") {
+    if (nombreRescatista && roleRequired === "rescatista") {
         nombreRescatista.textContent = sesion.name;
     }
 }

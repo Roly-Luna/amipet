@@ -10,7 +10,7 @@
   </title>
   <link href="../../css/styles.css" rel="stylesheet"/>
  </head>
- <body>
+ <body data-role="rescatista">
   <a class="skip-link" href="#main-content">
    Saltar al contenido
   </a>
@@ -50,7 +50,7 @@
      </a>
     </nav>
     <div class="site-header__actions">
-     <a class="button button--outline" href="../auth/login.html">
+     <a class="button button--outline" data-logout href="../auth/login.html">
       Salir
      </a>
     </div>
@@ -104,93 +104,13 @@
          </th>
         </tr>
        </thead>
-       <tbody>
-        <tr>
-         <td>
-          Diego P&eacute;rez
-         </td>
-         <td>
-          <strong>
-           96%
-          </strong>
-          <div class="progress-track">
-           <span>
-           </span>
-          </div>
-         </td>
-         <td>
-          24 ene. 2026
-         </td>
-         <td>
-          <span class="status status--approved">
-           Excelente
-          </span>
-         </td>
-         <td>
-          <a class="text-link" href="detalle-postulante.html">
-           Ver detalle
-          </a>
-         </td>
-        </tr>
-        <tr>
-         <td>
-          Luc&iacute;a Fern&aacute;ndez
-         </td>
-         <td>
-          <strong>
-           82%
-          </strong>
-          <div class="progress-track">
-           <span>
-           </span>
-          </div>
-         </td>
-         <td>
-          23 ene. 2026
-         </td>
-         <td>
-          <span class="status status--review">
-           Alto
-          </span>
-         </td>
-         <td>
-          <a class="text-link" href="detalle-postulante.html">
-           Ver detalle
-          </a>
-         </td>
-        </tr>
-        <tr>
-         <td>
-          Carlos Mendoza
-         </td>
-         <td>
-          <strong>
-           74%
-          </strong>
-          <div class="progress-track">
-           <span>
-           </span>
-          </div>
-         </td>
-         <td>
-          22 ene. 2026
-         </td>
-         <td>
-          <span class="status status--neutral">
-           Medio
-          </span>
-         </td>
-         <td>
-          <a class="text-link" href="detalle-postulante.html">
-           Ver detalle
-          </a>
-         </td>
-        </tr>
-       </tbody>
+       <tbody id="rescuer-applications-list"></tbody>
       </table>
      </div>
+     <p class="text text--muted" id="rescuer-applications-count" aria-live="polite"></p>
+     <p class="text text--muted" id="rescuer-applications-empty" hidden>No hay postulaciones para esta mascota.</p>
      <p class="form-field__help requests-note">
-      Porcentajes y postulantes de ejemplo para representar el dise&ntilde;o. No constituyen una evaluaci&oacute;n automatizada real.
+      El puntaje es una referencia calculada con criterios visibles. No reemplaza la revisión de respuestas ni la decisión del rescatista.
      </p>
     </div>
    </section>
@@ -268,5 +188,8 @@
     </div>
    </div>
   </footer>
+   <script src="../../js/modulos/datos-adopcion.js" defer></script>
+  <script src="../../js/modulos/autenticacion.js" defer></script>
+  <script src="../../js/modulos/gestion-rescatista.js" defer></script>
  </body>
 </html>

@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const STORAGE_KEY = "amipet-postulaciones-demo-v1";
+    if (!window.AmiPetData.requireRole("adoptante")) return;
     const conversation = [];
     const pets = {
         luna: {
@@ -252,114 +252,30 @@ document.addEventListener("DOMContentLoaded", () => {
         sendMessage(content, speakResponse);
     };
 
-    const defaultApplications = [
-        {
-            id: "luna",
-            nombre: "Luna",
-            especie: "Perro",
-            detalle: "2 años · Mediano · Surco",
-            estado: "review",
-            fecha: "15 de febrero de 2026",
-            foto: "luna"
-        },
-        {
-            id: "milo",
-            nombre: "Milo",
-            especie: "Gato",
-            detalle: "5 años · Pequeño · Miraflores",
-            estado: "approved",
-            fecha: "10 de enero de 2026",
-            foto: "milo"
-        },
-        {
-            id: "hachi",
-            nombre: "Hachi",
-            especie: "Perro",
-            detalle: "1 año · Pequeño · San Miguel",
-            estado: "rejected",
-            fecha: "24 de diciembre de 2025",
-            foto: "hachi"
-        },
-        {
-            id: "coco",
-            nombre: "Coco",
-            especie: "Gato",
-            detalle: "3 años · Mediano · Pueblo Libre",
-            estado: "approved",
-            fecha: "12 de diciembre de 2025",
-            foto: "coco"
-        },
-        {
-            id: "bruno",
-            nombre: "Bruno",
-            especie: "Perro",
-            detalle: "4 años · Grande · Surquillo",
-            estado: "review",
-            fecha: "5 de diciembre de 2025",
-            foto: "bruno"
-        }
-    ];
-
     const registerApplication = () => {
         if (!readyToSubmit || submitted) return;
 
-        let applications;
-
         try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            applications = saved === null ? [...defaultApplications] : JSON.parse(saved);
-
-            if (!Array.isArray(applications)) {
-                throw new Error("El almacenamiento de postulaciones no tiene un formato valido.");
-            }
-
-            const existingIndex = applications.findIndex(application =>
-                application.id === petId ||
-                String(application.nombre || "").trim().toLowerCase() === pet.toLowerCase()
-            );
-            const application = {
-                ...(existingIndex >= 0 ? applications[existingIndex] : {}),
-                id: existingIndex >= 0 ? applications[existingIndex].id : petId,
-                nombre: pet,
-                especie: selectedPet.especie,
-                detalle: selectedPet.detalle,
-                estado: "review",
-                fecha: new Date().toLocaleDateString("es-PE", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                }),
-                foto: selectedPet.foto,
-                respuestas: conversation
+            window.AmiPetData.createApplication({
+                petId,
+                source: "agent",
+                answers: null,
+                transcript: conversation
                     .filter(message => message.role === "user")
-                    .map(message => message.content)
-            };
-
-            if (existingIndex >= 0) {
-                applications[existingIndex] = application;
-            } else {
-                applications.push(application);
-            }
-
-            const seenPets = new Set();
-            applications = applications.filter(item => {
-                const key = String(item.nombre || item.id).trim().toLowerCase();
-                if (seenPets.has(key)) return false;
-                seenPets.add(key);
-                return true;
+                    .map(message => ({ role: message.role, content: message.content }))
             });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
 
             submitted = true;
             confirmButton.hidden = true;
             if (applicationsLink) applicationsLink.hidden = false;
+
             addMessage(
                 "assistant",
-                "Tu postulacion para " + pet + " ya fue registrada y aparece como **En revision**. El equipo rescatista podra revisar la informacion que compartiste."
+                "Postulación completada. Dale clic en Mis postulaciones para ver el proceso de tu mascota."
             );
-            status.textContent = "Postulacion registrada en este navegador. No se envio a una base de datos ni a un servidor.";
+            status.textContent = "Tu postulación se guardó en este navegador.";
         } catch (error) {
-            status.textContent = "No se pudo registrar tu postulacion. Revisa el almacenamiento de tu navegador e intenta nuevamente.";
+            status.textContent = error.message || "No se pudo registrar tu postulación. Intenta nuevamente.";
         }
     };
 
